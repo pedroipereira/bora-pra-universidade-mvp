@@ -17,4 +17,4 @@
 
 ## O protótipo do grupo
 
-O protótipo fica em https://bora-mvp-proposta.vercel.app e funciona como o site. Sem cadastro, ele mostra os cortes. Em **Entrar**, preencha "Minha cota" e clique em **Salvar meu perfil**: as telas passam a mostrar a sua modalidade e a sua nota. Os dados ficam só no seu navegador e podem ser apagados em **Apagar meus dados**. Com `?demo=1` no fim do endereço, ele alterna entre o site original (**Hoje**) e a proposta.
+O protótipo fica em https://pedroipereira.github.io/bora-pra-universidade-mvp e funciona como o site. Sem cadastro, ele mostra os cortes. Em **Entrar**, preencha "Minha cota" e clique em **Salvar meu perfil**: as telas passam a mostrar a sua modalidade e a sua nota. Os dados ficam só no seu navegador e podem ser apagados em **Apagar meus dados**. Com `?demo=1` no fim do endereço, ele alterna entre o site original (**Hoje**) e a proposta.

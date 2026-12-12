@@ -133,7 +133,7 @@ ol.n.bad li::before{background:var(--coral2);color:#a33a20}
 .end h1{font-size:96px;line-height:.95;font-weight:800;letter-spacing:-.045em}
 .end h1 span{color:var(--sun)}
 .qr{background:#fff;border-radius:26px;padding:24px;display:grid;gap:10px;justify-items:center}
-.qr b{font:600 14px/1 var(--mono);color:var(--forest)}
+.qr b{font:600 13px/1.35 var(--mono);text-align:center;color:var(--forest)}
 .qr span{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--forest3)}
 /* revelar */
 [data-r]{transition:opacity .4s,transform .4s}
@@ -365,7 +365,7 @@ ol.n.bad li::before{background:var(--coral2);color:#a33a20}
     <button aria-pressed="false" data-k="3"><b>4</b>Instituição</button>
     <button aria-pressed="false" data-k="4"><b>5</b>Auxílios</button>
    </div>
-   <div class="win"><div class="bar"><i></i><i></i><i></i><span>bora-mvp-proposta.vercel.app</span></div><iframe id="liveFrame" data-src="index.html?vitrine=1&amp;screen=cursos" title="MVP do Bora pra Universidade"></iframe></div>
+   <div class="win"><div class="bar"><i></i><i></i><i></i><span>pedroipereira.github.io/bora-pra-universidade-mvp</span></div><iframe id="liveFrame" data-src="index.html?vitrine=1&amp;screen=cursos" title="MVP do Bora pra Universidade"></iframe></div>
   </div>
  </div>
  <div class="foot"><span class="own"><i class="g"></i>Trabalho do grupo · números de exemplo</span><span class="pg"></span></div>
@@ -412,7 +412,7 @@ ol.n.bad li::before{background:var(--coral2);color:#a33a20}
     <p style="font-size:20px;line-height:1.5;color:#cfe8dc;max-width:40ch">A lei de cotas abre a vaga. A informação ajuda o estudante a chegar até ela.</p>
     <div class="people"><div>Equipe<b>Pedro, Gabriel e Mizael</b></div><div>Criador do projeto<b>Jonas</b></div></div>
    </div>
-   <div class="qr"><div id="qr"></div><span>Abra o MVP no celular</span><b>bora-mvp-proposta.vercel.app</b></div>
+   <div class="qr"><div id="qr"></div><span>Abra o MVP no celular</span><b>pedroipereira.github.io/<br>bora-pra-universidade-mvp</b></div>
   </div>
  </div>
 </section>
@@ -450,7 +450,7 @@ ol.n.bad li::before{background:var(--coral2);color:#a33a20}
  let x0=null;addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
  addEventListener("touchend",e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)(d<0?next:prev)();x0=null});
  addEventListener("resize",()=>{fit();upd(i)});
- try{new QRCode(document.getElementById("qr"),{text:"https://bora-mvp-proposta.vercel.app",width:220,height:220,colorDark:"#0c3b2e",colorLight:"#ffffff"})}catch(_){}
+ try{new QRCode(document.getElementById("qr"),{text:"https://pedroipereira.github.io/bora-pra-universidade-mvp/",width:220,height:220,colorDark:"#0c3b2e",colorLight:"#ffffff"})}catch(_){}
  fit();show((parseInt(location.hash.slice(1))||1)-1);
 })();
 </script>

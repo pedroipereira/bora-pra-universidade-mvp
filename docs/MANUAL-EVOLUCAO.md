@@ -28,12 +28,12 @@ As páginas de cursos e instituições são estáticas. Elas leem um *release* d
 
 ## 5. O protótipo deste repositório
 
-O protótipo (`site/index.html`) é um HTML único, sem compilação, publicado na Vercel. Serve para testar ideias rápido, antes de abrir uma issue no projeto:
+O protótipo (`site/index.html`) é um HTML único, sem compilação, publicado no GitHub Pages. Serve para testar ideias rápido, antes de abrir uma issue no projeto:
 
 1. Na pasta `site/`, rode `python3 -m http.server 8000` e abra http://localhost:8000.
 2. As cores e fontes estão nas variáveis CSS do início do arquivo, copiadas do site real.
 3. Os dados de exemplo são constantes no início do script (modalidades e cortes, instituições, cursos da UFRJ, auxílios).
 4. Cada tela é uma função JavaScript que devolve o HTML dela. O bloco final do script monta o "modo site": cabeçalho, menu, cadastro e salvamento no navegador.
-5. Para publicar, rode `vercel deploy --prod` na pasta `site/`.
+5. Para publicar, faça commit e push na `main`: o GitHub Actions publica a pasta `site/` no GitHub Pages em poucos minutos.
 
 O protótipo **não** deve ser copiado como código para o site real: o site usa outra estrutura e os dados do banco. O caminho é descrever a mudança (como em [`ESPECIFICACAO.md`](ESPECIFICACAO.md)) e implementá-la no repositório do projeto.

@@ -12,16 +12,16 @@ O Bora pra Universidade reúne dados do Sisu, do MEC e das universidades para aj
 | O quê | Onde |
 |---|---|
 | Produto no ar (versão final) | https://boraprauniversidade.app · exemplo: [Engenharia de Computação e Informação na UFRJ](https://boraprauniversidade.app/cursos/83904) |
-| Protótipo (MVP) do grupo | https://bora-mvp-proposta.vercel.app |
-| Protótipo comparando com o site original | https://bora-mvp-proposta.vercel.app/?demo=1 |
-| Apresentação | https://bora-mvp-proposta.vercel.app/apresentacao.html |
-| Relatório (PDF) | https://bora-mvp-proposta.vercel.app/relatorio.pdf · também em [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) |
+| Protótipo (MVP) do grupo | https://pedroipereira.github.io/bora-pra-universidade-mvp |
+| Protótipo comparando com o site original | https://pedroipereira.github.io/bora-pra-universidade-mvp/?demo=1 |
+| Apresentação | https://pedroipereira.github.io/bora-pra-universidade-mvp/apresentacao.html |
+| Relatório (PDF) | https://pedroipereira.github.io/bora-pra-universidade-mvp/relatorio.pdf · também em [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) |
 
 ## Conteúdo do repositório
 
 | Pasta | Conteúdo |
 |---|---|
-| [`site/`](site/) | O que está publicado na Vercel: o protótipo (`index.html`), a apresentação (`apresentacao.html`), os prints (`img/`), a primeira proposta (`v1.html`), o diagnóstico do site original (`analise.html`) e o roteiro de fala (`roteiro.html`, `roteiro.pdf`) |
+| [`site/`](site/) | O que está publicado no GitHub Pages: o protótipo (`index.html`), a apresentação (`apresentacao.html`), os prints (`img/`), a primeira proposta (`v1.html`), o diagnóstico do site original (`analise.html`) e o roteiro de fala (`roteiro.html`, `roteiro.pdf`) |
 | [`relatorio/`](relatorio/) | O relatório final em PDF e o HTML de onde ele é gerado |
 | [`docs/`](docs/) | [Guia rápido de uso](docs/GUIA-RAPIDO.md), [manual de evolução](docs/MANUAL-EVOLUCAO.md) e a [especificação](docs/ESPECIFICACAO.md) entregue ao criador |
 
