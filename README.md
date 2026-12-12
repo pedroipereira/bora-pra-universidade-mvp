@@ -15,7 +15,7 @@ O Bora pra Universidade reúne dados do Sisu, do MEC e das universidades para aj
 | Protótipo (MVP) do grupo | https://bora-mvp-proposta.vercel.app |
 | Protótipo comparando com o site original | https://bora-mvp-proposta.vercel.app/?demo=1 |
 | Apresentação | https://bora-mvp-proposta.vercel.app/apresentacao.html |
-| Relatório (PDF) | [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) |
+| Relatório (PDF) | https://bora-mvp-proposta.vercel.app/relatorio.pdf · também em [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) |
 
 ## Conteúdo do repositório
 
