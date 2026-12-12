@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bora no celular · versão 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* tokens copiados de app/globals.css do projeto */
+.app{
+  --canvas:#fbfaf6; --surface:#ffffff; --muted-s:#f5f4ee; --strong:#ebe9df; --line:#e7e4d9; --line2:#d8d3c4;
+  --ink:#1b1d19; --ink2:#52564d; --ink3:#7b8075; --accent:#078a61; --accent-soft:#e2f5ed;
+  --warn:#a66d05; --warn-soft:#fbf0d9; --danger:#c34f52; --danger-soft:#f9e4e4; --ref:#c9c4b5;
+}
+.app.dark{
+  --canvas:#11130f; --surface:#1a1d17; --muted-s:#22251e; --strong:#2b2f27; --line:#30342b; --line2:#41463a;
+  --ink:#f2f3ec; --ink2:#bbc0b4; --ink3:#90968a; --accent:#42d4a0; --accent-soft:#14382b;
+  --warn:#e5b64a; --warn-soft:#3a2f14; --danger:#f18a8c; --danger-soft:#3c2223; --ref:#4b5045;
+}
+:root{--page:#e9e6dd;--page-ink:#2a2c27;--page-muted:#6b6f66;--page-card:#f7f5ef;--page-line:#d6d1c3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0c0d0b;--page-ink:#e9eae3;--page-muted:#9a9f93;--page-card:#171915;--page-line:#2c3029;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0c0d0b;--page-ink:#e9eae3;--page-muted:#9a9f93;--page-card:#171915;--page-line:#2c3029;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--page-ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 16px;font-feature-settings:'cv11','ss01'}
+.stage{max-width:1180px;margin:0 auto;padding-block:28px 40px;display:grid;grid-template-columns:260px 410px minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:1100px){.stage{grid-template-columns:1fr 410px}.notes{grid-column:1/-1}}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+
+/* painel de controle */
+.ctrl h1{font-size:20px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+.ctrl p{color:var(--page-muted);margin:0 0 18px;font-size:13px}
+.ctrl .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--page-muted);font-weight:600;margin:18px 0 8px}
+.mode{display:flex;background:var(--page-card);border:1px solid var(--page-line);border-radius:12px;padding:4px}
+.mode button{flex:1;appearance:none;border:0;background:none;font:inherit;font-weight:600;padding:9px;border-radius:9px;color:var(--page-muted);cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--page-ink);color:var(--page)}
+.scr{display:grid;gap:6px}
+.scr button{appearance:none;text-align:left;font:inherit;border:1px solid var(--page-line);background:var(--page-card);color:var(--page-ink);border-radius:10px;padding:10px 12px;cursor:pointer}
+.scr button small{display:block;color:var(--page-muted);font-size:12px}
+.scr button[aria-pressed="true"]{border-color:#078a61;box-shadow:0 0 0 1px #078a61}
+.doc{display:block;text-decoration:none;color:#078a61;font-weight:600;border:1px solid var(--page-line);background:var(--page-card);border-radius:10px;padding:10px 12px}
+.doc small{display:block;color:var(--page-muted);font-weight:400;font-size:12px}
+.theme{display:flex;gap:6px}
+.theme button{appearance:none;font:inherit;font-size:12px;border:1px solid var(--page-line);background:var(--page-card);color:var(--page-ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.theme button[aria-pressed="true"]{border-color:#078a61;color:#078a61;font-weight:600}
+.notes{background:var(--page-card);border:1px solid var(--page-line);border-radius:14px;padding:18px 18px 8px}
+.notes .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-bottom:8px}
+.tag.hoje{background:#f9e4e4;color:#a33f42}.tag.prop{background:#e2f5ed;color:#067552}
+.notes h2{font-size:17px;margin:0 0 10px;line-height:1.3}
+.notes ol{margin:0 0 12px;padding-left:20px}
+.notes li{margin:0 0 8px;font-size:13.5px}
+.notes .src{font-size:12px;color:var(--page-muted);border-top:1px solid var(--page-line);padding-top:10px;margin-top:6px}
+.notes code{font-family:"JetBrains Mono",monospace;font-size:11.5px}
+
+/* moldura do celular */
+.phone{width:410px;max-width:100%;height:860px;border-radius:56px;background:#0b0b0a;padding:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5),inset 0 0 0 2px #2a2a28;position:relative;justify-self:center}
+.phone::before{content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#000;z-index:30}
+.app{height:100%;border-radius:44px;overflow:hidden;background:var(--canvas);color:var(--ink);position:relative;display:flex;flex-direction:column;font-size:14px}
+@media (max-width:460px){.phone{height:calc(100dvh - 40px);min-height:640px;border-radius:40px;padding:8px}.app{border-radius:32px}}
+.status{height:46px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 4px;font-size:13px;font-weight:600}
+.hdr{height:56px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:var(--canvas)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;cursor:pointer}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);display:grid;place-items:center;color:var(--ink2);cursor:pointer}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 40px;scroll-behavior:smooth}
+.view::-webkit-scrollbar{width:0}
+.crumb{font-size:12.5px;color:var(--ink3);margin-bottom:6px}
+.crumb a{color:var(--ink3);text-decoration:none;cursor:pointer}
+.ttl{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0 0 10px}
+.ttl .s{color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;background:var(--surface);color:var(--ink2)}
+.lede{font-size:15px;line-height:1.6;margin:0 0 10px}
+.lede b{font-weight:600}
+.of{font-size:13px;color:var(--ink2);margin:0 0 14px}
+.of a{color:var(--accent);font-weight:600;text-decoration:none;cursor:pointer}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgb(28 27 22/.04),0 8px 28px -18px rgb(28 27 22/.22)}
+.card.hero{background:linear-gradient(180deg,var(--accent-soft),var(--surface) 140px)}
+.card h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px;line-height:1.3}
+.card .sub{font-size:12.5px;color:var(--ink3);margin:0 0 12px}
+.card h3{font-size:12.5px;font-weight:600;color:var(--ink2);margin:16px 0 6px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+svg.ch{width:100%;height:auto;display:block}
+svg.ch text{font-family:"JetBrains Mono",monospace;font-size:10px;fill:var(--ink3)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink2);margin-top:4px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.det{font-size:12.5px;color:var(--ink2);margin-top:8px;cursor:pointer;font-weight:500;background:none;border:0;padding:0;font-family:inherit}
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+table.t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:600;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.t td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t .n{text-align:right;font-family:"JetBrains Mono",monospace}
+table.t tr.me td{background:var(--accent-soft)}
+.scroll{overflow-x:auto}
+.empty{border:1px dashed var(--line2);border-radius:12px;padding:12px;color:var(--ink3);font-size:13px;background:var(--muted-s)}
+
+/* hoje: gauge */
+.gauge{position:relative;height:10px;border-radius:5px;margin:42px 4px 26px;background:linear-gradient(90deg,var(--danger) 0 18%,var(--warn) 18% 82%,var(--accent) 82%)}
+.gauge .pin{position:absolute;top:-34px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:2px 8px;font-family:"JetBrains Mono",monospace;font-size:11px;box-shadow:0 2px 6px rgb(0 0 0/.1)}
+.gauge .pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;background:var(--ink);transform:translateX(-50%)}
+.gl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3)}
+.flag{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:10px;font-weight:700;margin-left:4px;vertical-align:middle}
+
+/* proposta: nota */
+.modbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;appearance:none;border:1px solid var(--accent);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;font:inherit;cursor:pointer;margin:2px 0 14px}
+.modbtn small{display:block;font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.modbtn span.m{font-size:13.5px;font-weight:600;line-height:1.3}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.big>div{border-radius:14px;padding:10px 12px;background:var(--muted-s)}
+.big>div.on{background:var(--accent-soft)}
+.big .v{font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:500;letter-spacing:-.02em}
+.big .l{font-size:11.5px;color:var(--ink2);line-height:1.3}
+.score{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.score label{font-size:13px;font-weight:600}
+.score label small{display:block;font-weight:400;color:var(--ink3);font-size:11px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:18px;cursor:pointer;line-height:1}
+.step input{width:70px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:17px;border:0;background:transparent;color:var(--ink);padding:4px 0}
+.verdict{border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0 10px;line-height:1.5}
+.v-ok{background:var(--accent-soft)}.v-mid{background:var(--warn-soft)}.v-low{background:var(--danger-soft)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kp>div{border:1px solid var(--line);border-radius:12px;padding:8px}
+.kp .v{font-family:"JetBrains Mono",monospace;font-size:16px}
+.kp .l{font-size:10.5px;color:var(--ink3);line-height:1.25}
+.fine{font-size:11.5px;color:var(--ink3);margin:10px 0 0}
+
+/* MEC proposta */
+.mec{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.dial{width:78px;height:78px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:conic-gradient(var(--accent) 80%,var(--line) 0)}
+.dial div{width:60px;height:60px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:22px}
+.dial small{font-size:11px;color:var(--ink3)}
+.mec .w{font-size:19px;font-weight:600}
+.mec p{margin:2px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.idx{display:grid;gap:6px;margin-top:12px}
+.idx .it{border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.idx .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.idx .nm{font-size:13px;font-weight:600}
+.idx .ab{font-size:10.5px;color:var(--ink3);font-family:"JetBrains Mono",monospace}
+.idx .vl{font-family:"JetBrains Mono",monospace;font-size:15px}
+.qm{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);font:600 11px/1 Inter,sans-serif;cursor:pointer;margin-left:4px}
+.qm[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tip{font-size:12px;color:var(--ink2);background:var(--muted-s);border-radius:8px;padding:8px 9px;margin-top:7px;line-height:1.45}
+
+/* dist */
+.dist{display:grid;gap:5px;margin-top:4px}
+.dist .r{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:12px}
+.bar{height:7px;border-radius:4px;background:var(--strong);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.dist .p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink3);text-align:right}
+
+/* relacionados */
+.rel{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.rel>div{scroll-snap-align:start;border:1px solid var(--line);background:var(--muted-s);border-radius:16px;padding:12px;cursor:pointer}
+.rel .n{font-weight:600;font-size:13px}
+.rel .p{font-size:11.5px;color:var(--ink3)}
+.rel .c{font-family:"JetBrains Mono",monospace;color:var(--accent);margin-top:6px;font-size:14px}
+.rel .c small{font-family:Inter,sans-serif;color:var(--ink3);font-size:11px}
+
+/* bolsas */
+.fbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.fbar::-webkit-scrollbar{height:0}
+.pill{flex:0 0 auto;appearance:none;font:inherit;font-size:12.5px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.sel{display:flex;gap:6px;margin-bottom:10px}
+.sel select{flex:1;font:inherit;font-size:12.5px;padding:6px 8px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink)}
+.b{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;background:var(--surface)}
+.b.dim{opacity:.6}
+.st{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.st-open{background:var(--accent-soft);color:var(--accent)}.st-closed{background:var(--strong);color:var(--ink2)}.st-cont{background:var(--warn-soft);color:var(--warn)}
+.b h4{margin:0 0 2px;font-size:14.5px}
+.b .val{font-family:"JetBrains Mono",monospace;font-size:16px}
+.b .val small{font-family:Inter,sans-serif;font-size:11.5px;color:var(--ink3)}
+.b .pub{font-size:12.5px;color:var(--ink2);margin:4px 0 6px}
+.b .tags{display:flex;flex-wrap:wrap;gap:5px}
+.b .tags span{font-size:11px;border:1px solid var(--line);background:var(--muted-s);border-radius:6px;padding:1px 6px}
+.b a{display:inline-block;margin-top:8px;font-size:12.5px;color:var(--accent);font-weight:600;text-decoration:none}
+.chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink2);margin:4px 0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats>div{background:var(--muted-s);border-radius:14px;padding:10px 12px}
+.stats .v{font-family:"JetBrains Mono",monospace;font-size:20px}
+.stats .v.acc{color:var(--accent)}
+.stats .l{font-size:11.5px;color:var(--ink2);line-height:1.3}
+.stats .l b{color:var(--ink)}
+
+/* lista de cursos */
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:14px;padding:10px 12px;background:var(--surface);margin-bottom:10px;color:var(--ink3);font-size:14px}
+.search b{color:var(--ink);font-weight:500}
+.lrow{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer}
+.lrow .n{font-weight:600}
+.lrow .p{font-size:12px;color:var(--ink3)}
+.lrow .nums{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--ink2);flex-wrap:wrap}
+.lrow .nums b{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--ink);font-weight:500;display:block}
+.lrow .nums .me b{color:var(--accent)}
+
+/* perfil */
+.q{margin-bottom:14px}
+.q .ql{font-size:14px;font-weight:500;margin-bottom:6px;display:block}
+.yn{display:flex;gap:6px}
+.yn button{flex:1;appearance:none;font:inherit;font-size:13.5px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px;cursor:pointer}
+.yn button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.elig{display:grid;gap:6px}
+.elig div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;background:var(--surface)}
+.elig div.best{border-color:var(--accent);background:var(--accent-soft)}
+.elig small{display:block;font-size:11px;color:var(--ink3)}
+.elig .c{font-family:"JetBrains Mono",monospace}
+.cta{width:100%;appearance:none;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:15px;border-radius:14px;padding:13px;cursor:pointer;margin-top:14px}
+.app.dark .cta{color:#08251a}
+.prog{display:flex;gap:4px;margin-bottom:14px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.prog i.on{background:var(--accent)}
+
+/* sheet e menu */
+.scrim{position:absolute;inset:0;background:rgb(0 0 0/.38);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 14px 26px;transform:translateY(105%);transition:transform .25s ease;max-height:78%;overflow-y:auto}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 12px}
+.sheet h3{margin:0 0 4px;font-size:16px}
+.sheet p{margin:0 0 10px;font-size:12.5px;color:var(--ink3)}
+.opt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;border-radius:12px;padding:9px 11px;margin-bottom:6px;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt small{display:block;font-size:11px;color:var(--ink3)}
+.opt .c{font-family:"JetBrains Mono",monospace}
+.opt.off{opacity:.5}
+.link{appearance:none;background:none;border:0;color:var(--accent);font:inherit;font-weight:600;font-size:13px;cursor:pointer;padding:6px 0}
+.menu{position:absolute;top:0;right:0;bottom:0;width:78%;z-index:21;background:var(--surface);transform:translateX(105%);transition:transform .25s;padding:60px 18px 20px}
+.menu.on{transform:none}
+.menu button{display:block;width:100%;text-align:left;appearance:none;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:500;padding:14px 2px;cursor:pointer}
+.menu button small{display:block;font-size:12px;color:var(--ink3);font-weight:400}
+/* navegação no celular */
+.mbar,.mtabs,.mscrim,.mx,.nclose{display:none}
+@media (max-width:760px){
+ body{padding:0}
+ .stage{display:block;padding:calc(56px + env(safe-area-inset-top,0px)) 0 calc(64px + env(safe-area-inset-bottom,0px))}
+ .ctrl{display:none}
+ .phone{width:100%;height:calc(100dvh - 120px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0;border-radius:0;padding:0;background:none;box-shadow:none}
+ .phone::before,.status{display:none}
+ .app{border-radius:0}
+ .mbar{display:flex;align-items:center;gap:8px;position:fixed;top:0;left:0;right:0;z-index:40;background:var(--page);border-bottom:1px solid var(--page-line);padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
+ .mbar .mode{flex:1;padding:3px;border-radius:10px}
+ .mbar .mode button{padding:7px;font-size:13px}
+ .why{flex:0 0 auto;appearance:none;font:inherit;font-size:13px;font-weight:600;border:1px solid #078a61;color:#078a61;background:var(--page-card);border-radius:10px;padding:8px 11px;cursor:pointer;position:relative}
+ .why.ping::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#c34f52}
+ .mtabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--page);border-top:1px solid var(--page-line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+ .mtabs button{appearance:none;border:0;background:none;color:var(--page-muted);font:inherit;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:10px;cursor:pointer;min-height:48px}
+ .mtabs button svg{width:22px;height:22px}
+ .mtabs button[aria-pressed="true"]{color:#078a61;background:var(--page-card);font-weight:600}
+ .notes{position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:20px 20px 0 0;max-height:78dvh;overflow-y:auto;transform:translateY(105%);transition:transform .25s ease;padding:14px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));border-bottom:0}
+ .notes.open{transform:none}
+ .nclose{display:block;float:right;appearance:none;border:1px solid var(--page-line);background:var(--page);color:var(--page-ink);font:inherit;font-size:13px;border-radius:999px;padding:4px 12px;cursor:pointer}
+ .mx{display:grid;gap:10px;border-top:1px solid var(--page-line);margin-top:12px;padding-top:12px}
+ .mscrim{display:block;position:fixed;inset:0;z-index:55;background:rgb(0 0 0/.4);opacity:0;pointer-events:none;transition:opacity .2s}
+ .mscrim.on{opacity:1;pointer-events:auto}
+}
+@media (prefers-reduced-motion:reduce){.notes,.sheet,.menu,.scrim,.mscrim{transition:none}}
+.ill{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:15;font-size:10.5px;font-weight:600;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:3px 10px;white-space:nowrap;pointer-events:none}
+
+/* embed: celular dentro da apresentação */
+html.embed .mbar{display:none!important}
+html.embed .stage{padding-top:env(safe-area-inset-top,0px)!important}
+html.embed .phone{height:calc(100dvh - 64px - env(safe-area-inset-bottom,0px))!important}
+</style><script>if(new URLSearchParams(location.search).get("embed"))document.documentElement.classList.add("embed")</script>
+<div class="mbar">
+  <div class="mode" role="group" aria-label="Versão"><button type="button" data-mode="hoje" aria-pressed="false">Hoje</button><button type="button" data-mode="prop" aria-pressed="true">Proposta</button></div>
+  <button type="button" class="why" id="whyBtn" data-notes="open" aria-controls="notes">O que mudou</button>
+</div>
+<nav class="mtabs" id="mtabs" aria-label="Telas"></nav>
+<div class="mscrim" id="mscrim" data-notes="close"></div>
+<div class="stage">
+  <aside class="ctrl">
+    <h1>Bora pra Universidade no celular</h1>
+    <p>Protótipo navegável com as mudanças propostas. Toque nas telas como se fosse o site. Números ilustrativos.</p>
+    <div class="lbl">Versão</div>
+    <div class="mode" role="group" aria-label="Versão">
+      <button type="button" data-mode="hoje" aria-pressed="false">Hoje</button>
+      <button type="button" data-mode="prop" aria-pressed="true">Proposta</button>
+    </div>
+    <div class="lbl">Telas</div>
+    <div class="scr" id="scrList"></div>
+    <div class="lbl">Análise</div>
+    <a class="doc" href="analise.html">Ver a análise completa →<small>Diagnóstico do código, comparações e o que os dados permitem</small></a>
+    <div class="lbl">Tema do celular</div>
+    <div class="theme" role="group" aria-label="Tema">
+      <button type="button" data-th="light" aria-pressed="true">Claro</button>
+      <button type="button" data-th="dark" aria-pressed="false">Escuro</button>
+    </div>
+  </aside>
+
+  <div class="phone">
+    <div class="app" id="app">
+      <div class="status"><span>9:41</span><span class="mono" style="font-size:11px">5G ▮</span></div>
+      <div class="hdr">
+        <div class="brand" data-go="curso"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>Bora pra Universidade</div>
+        <button class="iconbtn" id="menuBtn" aria-label="Abrir menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+      <div class="view" id="view"></div>
+      <div class="ill">dados ilustrativos</div>
+      <div class="scrim" id="scrim"></div>
+      <div class="sheet" id="sheet"></div>
+      <nav class="menu" id="menu" aria-label="Menu"></nav>
+    </div>
+  </div>
+
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$("#app"), view=$("#view");
+const cv=v=>getComputedStyle(app).getPropertyValue(v).trim();
+const f1=n=>n==null?"—":n.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const fi=n=>n==null?"—":n.toLocaleString("pt-BR");
+
+/* ---------- dados ilustrativos ---------- */
+const ANOS=["2019","2020","2021","2022","2023","2024","2025"];
+const MOD={
+ AC:{n:"Ampla concorrência",d:"Sem cota",c:[806,812,798,803,815,820,818],vg:80,ins:9800},
+ LI_EP:{n:"Escola pública",d:"Qualquer renda",c:[785,790,778,782,794,801,799],vg:12,ins:1150},
+ LB_EP:{n:"Escola pública + renda baixa",d:"Até 1 salário mínimo por pessoa",c:[770,776,761,768,781,788,784],vg:12,ins:1620},
+ LI_PPI:{n:"Escola pública + pretos, pardos e indígenas",d:"Qualquer renda",c:[768,772,759,764,776,783,780],vg:16,ins:1340},
+ LB_PPI:{n:"Escola pública + pretos, pardos e indígenas + renda baixa",d:"Até 1 salário mínimo por pessoa",c:[752,757,741,748,760,769,765],vg:16,ins:2110},
+ LI_Q:{n:"Escola pública + quilombola",d:"Qualquer renda",c:[721,735,702,716,730,742,738],vg:4,ins:38},
+ LB_Q:{n:"Escola pública + quilombola + renda baixa",d:"Até 1 salário mínimo por pessoa",c:[705,712,690,701,715,726,720],vg:4,ins:61},
+ LI_PCD:{n:"Escola pública + pessoa com deficiência",d:"Qualquer renda",c:[702,718,684,695,709,721,716],vg:4,ins:52},
+ LB_PCD:{n:"Escola pública + pessoa com deficiência + renda baixa",d:"Até 1 salário mínimo por pessoa",c:[688,699,671,680,693,704,697],vg:4,ins:47},
+};
+const ORDEM=Object.keys(MOD);
+const MINC=ANOS.map((_,i)=>Math.min(...ORDEM.map(k=>MOD[k].c[i])));
+const BOLSAS=[
+ {n:"Auxílio permanência",v:700,per:"por mês",vg:300,ate:"2026-12-05",st:"aberto",ano:2026,campi:[],pub:"Quem entrou por cota de renda"},
+ {n:"Auxílio moradia",v:800,per:"por mês",vg:120,ate:"2026-11-28",st:"aberto",ano:2026,campi:["Belo Horizonte"],pub:"Quem veio de outra cidade e tem renda de até 1,5 salário mínimo por pessoa"},
+ {n:"Auxílio creche",v:450,per:"por mês",vg:30,ate:"2026-12-15",st:"aberto",ano:2026,campi:[],pub:"Estudantes com filhos de até 6 anos"},
+ {n:"Refeição gratuita no restaurante",v:null,per:"",vg:null,ate:null,st:"fluxo",ano:2026,campi:[],pub:"Quem já recebe o auxílio permanência"},
+ {n:"Bolsa auxílio",v:400,per:"por mês",vg:40,ate:"2026-09-30",st:"encerrado",ano:2026,campi:["Montes Claros"],pub:"Estudantes em situação de vulnerabilidade"},
+ {n:"Auxílio transporte",v:250,per:"por mês",vg:200,ate:"2026-03-20",st:"encerrado",ano:2026,campi:["Belo Horizonte"],pub:"Quem depende de ônibus ou metrô"},
+ {n:"Auxílio inclusão digital",v:1200,per:"parcela única",vg:500,ate:"2025-04-10",st:"encerrado",ano:2025,campi:[],pub:"Quem não tem computador"},
+ {n:"Bolsa de iniciação artística",v:null,per:"",vg:15,ate:"2018-05-01",st:"encerrado",ano:2018,campi:[],pub:"Estudantes matriculados"},
+];
+const HOJE=new Date("2026-11-19T12:00:00");
+
+/* ---------- estado ---------- */
+const S={screen:"curso",mode:"prop",theme:"light",perfil:{ep:1,renda:1,ppi:1,q:0,pcd:0},mod:null,nota:760,showAll:false,tips:{},
+  bf:{status:"aberto",ord:"prazo",campus:"",velhos:false}};
+function elig(){const p=S.perfil,e=["AC"];if(p.ep){e.push("LI_EP");if(p.renda)e.push("LB_EP");if(p.ppi){e.push("LI_PPI");if(p.renda)e.push("LB_PPI")}if(p.q){e.push("LI_Q");if(p.renda)e.push("LB_Q")}if(p.pcd){e.push("LI_PCD");if(p.renda)e.push("LB_PCD")}}return e}
+function best(){const e=elig();return e.reduce((a,b)=>MOD[b].c[6]<MOD[a].c[6]?b:a,e[0])}
+function curMod(){const e=elig();if(!S.mod||!e.includes(S.mod))S.mod=best();return S.mod}
+
+const ICO={curso:'<path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-1.5Z"/><path d="M8 7h6"/>',cursos:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/>',ies:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>'};
+const SHORT={curso:"Curso",cursos:"Busca",perfil:"Minha cota",ies:"Instituição"};
+const SCREENS=[
+ {id:"curso",t:"Ficha do curso",d:"Medicina · UFMG"},
+ {id:"cursos",t:"Lista de cursos",d:"Busca por \"medicina\""},
+ {id:"perfil",t:"Minha cota",d:"Questionário do perfil"},
+ {id:"ies",t:"Instituição",d:"UFMG · bolsas e Sisu"},
+];
+
+/* ---------- gráfico ---------- */
+function chart({labels,series,yMin,yMax,h=200,hline}){
+ const W=360,H=h,L=34,R=8,T=10,B=22,x=i=>L+(W-L-R)*i/(labels.length-1),y=v=>T+(H-T-B)*(1-(v-yMin)/(yMax-yMin));
+ let s="";const span=yMax-yMin,step=span<=5?1:span<=60?10:span<=120?20:50;
+ for(let v=Math.ceil(yMin/step)*step;v<=yMax;v+=step){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${cv('--line')}"/><text x="${L-6}" y="${y(v)+3}" text-anchor="end">${v}</text>`}
+ labels.forEach((l,i)=>s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`);
+ if(hline){const hy=y(Math.max(yMin,Math.min(yMax,hline.v)));s+=`<line x1="${L}" x2="${W-R}" y1="${hy}" y2="${hy}" stroke="${cv('--ink')}" stroke-width="1.4" stroke-dasharray="2 4"/><rect x="${L+2}" y="${hy-17}" width="70" height="14" rx="3" fill="${cv('--ink')}"/><text x="${L+37}" y="${hy-7}" text-anchor="middle" style="fill:${cv('--surface')}">você ${hline.v}</text>`}
+ series.forEach(se=>{const pts=se.v.map((v,i)=>`${x(i)},${y(v)}`).join(" ");s+=`<polyline fill="none" stroke="${se.c}" stroke-width="${se.w||2}" ${se.dash?`stroke-dasharray="${se.dash}"`:""} stroke-linejoin="round" points="${pts}"/>`;
+  if(se.dots)se.v.forEach((v,i)=>{const pass=hline&&hline.v>=v;s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${hline?4.2:3}" fill="${hline?(pass?cv('--accent'):cv('--surface')):cv('--surface')}" stroke="${se.c}" stroke-width="1.8"/>`})});
+ return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+}
+
+/* ---------- telas: CURSO ---------- */
+function cursoHead(lede){return `
+ <div class="crumb"><a data-go="cursos">Cursos</a> / Medicina — UFMG</div>
+ <h1 class="ttl">${S.mode==="hoje"?"MEDICINA":"Medicina"}</h1>
+ <div class="chips"><span class="chip">Bacharelado</span><span class="chip">Presencial</span><span class="chip">Integral</span><span class="chip">320 vagas por ano</span><span class="chip">Saúde e bem-estar</span></div>
+ <p class="lede">${lede}</p>
+ <p class="of">Ofertado por <a data-go="ies">${S.mode==="hoje"?"UNIVERSIDADE FEDERAL DE MINAS GERAIS (UFMG)":"Universidade Federal de Minas Gerais (UFMG)"}</a> — Campus Saúde, Belo Horizonte/MG</p>`}
+
+function cursoHoje(){
+ return cursoHead(`A nota de corte de MEDICINA na UFMG, em Belo Horizonte/MG, na edição 2025 do Sisu ficou entre <b>697,0</b>, na modalidade de menor corte<span class="flag">1</span>, e 818,0, na ampla concorrência. Bacharelado presencial, com 320 vagas anuais autorizadas no turno integral.`)+`
+ <section class="card hero"><h2>Qual é a nota de corte do Sisu?</h2><p class="sub">Faixa observada na última edição válida (SiSU 2025). Nota de corte é histórica e não garante aprovação futura.</p>
+  <div class="gauge"><span class="pin" style="left:18%">697,0</span><span class="pin" style="left:82%">818,0</span></div>
+  <div class="gl"><span>Abaixo do menor corte</span><span>Faixa observada</span><span>Acima da ampla</span></div>
+  <h3>Como a nota de corte variou a cada edição?</h3>
+  ${chart({labels:ANOS,yMin:660,yMax:840,series:[{v:MOD.AC.c,c:cv('--accent'),dots:1},{v:MINC,c:cv('--warn'),dots:1}]})}
+  <div class="leg"><span><i style="background:var(--accent)"></i>Ampla concorrência</span><span><i style="background:var(--warn)"></i>Menor corte entre cotas<span class="flag">2</span></span></div>
+  <h3>Quantas vagas por cota?<span class="flag">3</span></h3>
+  <div class="scroll"><table class="t"><thead><tr><th>Edição</th><th class="n">Ampla</th><th class="n">PPI + renda</th><th class="n">Escola pública</th><th class="n">PcD</th><th class="n">Total</th></tr></thead>
+  <tbody><tr><td>2024</td><td class="n">80</td><td class="n">16</td><td class="n">0</td><td class="n">8</td><td class="n"><b>152</b></td></tr><tr><td>2025</td><td class="n">80</td><td class="n">16</td><td class="n">0</td><td class="n">8</td><td class="n"><b>152</b></td></tr></tbody></table></div>
+ </section>
+ <section class="card"><h2>Como o MEC avalia este curso?</h2><p class="sub">Série histórica dos indicadores oficiais do curso (escala 1 a 5).</p>
+  ${chart({labels:["2014","2017","2020","2023"],yMin:1,yMax:5,h:170,series:[{v:[4,4,5,5],c:cv('--accent'),dots:1},{v:[4,3,4,4],c:cv('--warn'),dots:1},{v:[4,3,5,4],c:cv('--danger'),dots:1},{v:[3,2,3,3],c:cv('--ink3'),dots:1}]})}
+  <div class="leg"><span><i style="background:var(--accent)"></i>CC</span><span><i style="background:var(--warn)"></i>CPC</span><span><i style="background:var(--danger)"></i>ENADE</span><span><i style="background:var(--ink3)"></i>IDD</span><span class="flag">4</span></div>
+  <button class="det">▸ Ver os números em tabela</button>
+ </section>
+ ${quemIngressa()}
+ <section class="card"><h2>Que cursos parecidos existem?</h2><p class="sub">Mesma área CINE, priorizando opções na mesma UF.<span class="flag">5</span></p>
+  <div class="rel"><div><div class="n">MEDICINA · UFJF</div><div class="p">Juiz de Fora/MG</div><div class="c">702,4</div></div><div><div class="n">MEDICINA · UFU</div><div class="p">Uberlândia/MG</div><div class="c">689,9</div></div><div><div class="n">MEDICINA · UFOP</div><div class="p">Ouro Preto/MG</div><div class="c">681,2</div></div></div></section>
+ ${fontes()}`;
+}
+
+function cursoProp(){
+ const k=curMod(),m=MOD[k],n=S.nota,ok=m.c.filter(v=>n>=v).length,dif=n-m.c[6];
+ const cls=ok>=5?"v-ok":ok>=2?"v-mid":"v-low";
+ const all=[...m.c,...MOD.AC.c,n],yMin=Math.floor((Math.min(...all)-15)/10)*10,yMax=Math.ceil((Math.max(...all)+15)/10)*10;
+ const series=k==="AC"?[]:[{v:MOD.AC.c,c:cv('--ref'),dash:"4 4",w:1.4}];series.push({v:m.c,c:cv('--accent'),w:2.6,dots:1});
+ const cotas=ORDEM.filter(x=>x!=="AC").map(x=>MOD[x].c[6]);
+ return cursoHead(`Na ampla concorrência, a nota de corte de Medicina na UFMG foi <b>818,0</b> no Sisu 2025. Nas cotas, variou de <b>${f1(Math.min(...cotas))}</b> a <b>${f1(Math.max(...cotas))}</b>, conforme a modalidade. Veja abaixo a da sua.`)+`
+ <section class="card hero"><h2>Qual é a sua nota de corte?</h2><p class="sub">Sisu 2025 e edições anteriores, na sua modalidade de cota.</p>
+  <button class="modbtn" data-sheet="mod"><span><small>Sua modalidade · do seu perfil</small><span class="m">${m.n}</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="big"><div class="on"><div class="v">${f1(m.c[6])}</div><div class="l">corte na sua modalidade (2025)</div></div><div><div class="v" style="color:var(--ink2)">${f1(MOD.AC.c[6])}</div><div class="l">ampla concorrência, para comparar</div></div></div>
+  <div class="score"><label for="nt">Sua nota no ENEM<small>média com os pesos do curso</small></label><div class="step"><button data-step="-5" aria-label="Diminuir 5">−</button><input id="nt" type="number" inputmode="numeric" value="${n}" min="300" max="1000"><button data-step="5" aria-label="Aumentar 5">+</button></div></div>
+  ${chart({labels:ANOS,yMin,yMax,h:190,series,hline:{v:n}})}
+  <div class="leg"><span><i style="background:var(--accent)"></i>Sua modalidade</span>${k!=="AC"?`<span><i style="background:var(--ref)"></i>Ampla</span>`:""}<span>● cheio = você passaria</span></div>
+  <div class="verdict ${cls}">Com <b>${n}</b>, você teria passado em <b>${ok} das 7</b> últimas edições. Em 2025 você ficaria <b>${f1(Math.abs(dif))} pontos ${dif>=0?"acima":"abaixo"}</b> do corte.</div>
+  <div class="kp"><div><div class="v">${m.vg}</div><div class="l">vagas na sua modalidade</div></div><div><div class="v">${fi(m.ins)}</div><div class="l">inscritos</div></div><div><div class="v">${(m.ins/m.vg).toLocaleString("pt-BR",{maximumFractionDigits:0})}</div><div class="l">candidatos por vaga</div></div></div>
+  <button class="det" data-toggle="showAll">${S.showAll?"▾":"▸"} Ver todas as 9 modalidades</button>
+  ${S.showAll?`<div class="scroll" style="margin-top:6px"><table class="t"><thead><tr><th>Modalidade</th><th class="n">Vagas</th><th class="n">Corte</th></tr></thead><tbody>${ORDEM.map(x=>`<tr class="${x===k?"me":""}"><td>${MOD[x].n}</td><td class="n">${MOD[x].vg}</td><td class="n">${f1(MOD[x].c[6])}</td></tr>`).join("")}</tbody></table></div>`:""}
+  <p class="fine">Nota de corte é de edições passadas e não garante vaga. Confira o edital e o portal oficial do Sisu.</p>
+ </section>
+ <section class="card"><h2>Como o MEC avalia este curso?</h2>
+  <div class="mec"><div class="dial"><div>4<small>/5</small></div></div><div><div class="w">Bom</div><p>Nota geral do MEC para este curso (2023). Poucos cursos tiram 5. Abaixo de 3 é sinal de alerta.</p></div></div>
+  <div class="idx">${[
+   ["cpc","Nota geral do curso","CPC",4,"O MEC calcula juntando a prova dos formandos, o avanço dos alunos, a formação dos professores e a opinião dos estudantes. É o resumo mais completo."],
+   ["cc","Visita dos avaliadores","CC",5,"Avaliadores do MEC visitam o curso e dão nota para professores, estrutura e projeto do curso."],
+   ["enade","Prova dos formandos","ENADE",4,"Prova feita por quem está terminando o curso. Mostra quanto os alunos sabem no final."],
+   ["idd","Quanto o curso faz o aluno avançar","IDD",3,"Compara a nota do ENEM de quem entrou com a prova de quem saiu. Mede o quanto o curso acrescentou."]
+  ].map(([id,nm,ab,v,tip])=>`<div class="it"><div class="row"><span><span class="nm">${nm}</span><button class="qm" data-tip="${id}" aria-expanded="${!!S.tips[id]}" aria-label="O que é ${ab}?">?</button><br><span class="ab">${ab}</span></span><span class="vl">${v}<small style="color:var(--ink3);font-size:11px">/5</small></span></div>${S.tips[id]?`<div class="tip">${tip}</div>`:""}</div>`).join("")}</div>
+ </section>
+ ${quemIngressa()}
+ <section class="card"><h2>Cursos da mesma área, primeiro em MG</h2><p class="sub">Com o corte da sua modalidade.</p>
+  <div class="rel"><div><div class="n">Medicina · UFJF</div><div class="p">Juiz de Fora/MG</div><div class="c">${f1(m.c[6]-58)} <small>sua cota</small></div></div><div><div class="n">Medicina · UFU</div><div class="p">Uberlândia/MG</div><div class="c">${f1(m.c[6]-66)} <small>sua cota</small></div></div><div><div class="n">Medicina · UFOP</div><div class="p">Ouro Preto/MG</div><div class="c">${f1(m.c[6]-71)} <small>sua cota</small></div></div></div></section>
+ ${fontes()}`;
+}
+function quemIngressa(){return `<section class="card"><h2>Quem ingressa neste curso?</h2><p class="sub">Ingressantes no Censo de 2024.</p>
+ <h3>Origem escolar</h3><div class="dist">${[["Escola pública",48.1],["Escola privada",51.9]].map(([l,p])=>`<div class="r"><span>${l}</span><span class="bar"><i style="width:${p}%"></i></span><span class="p">${String(p).replace(".",",")}%</span></div>`).join("")}</div>
+ <h3>Cor/raça</h3><div class="dist">${[["Branca",52.4],["Parda",31.0],["Preta",12.8],["Indígena",0.9]].map(([l,p])=>`<div class="r"><span>${l}</span><span class="bar"><i style="width:${p}%"></i></span><span class="p">${String(p).replace(".",",")}%</span></div>`).join("")}</div></section>`}
+function fontes(){return `<section class="card"><h2>De onde vêm esses dados?</h2><p class="sub" style="margin:0;line-height:1.6"><b style="color:var(--ink)">SiSU/MEC</b> — ${S.mode==="hoje"?"2015–2017, 2018/2 e 2019–2023":"microdados 2015–2023 e relatórios 2024–2025. A edição 2018/1 ficou de fora porque os códigos de curso não batem com o e-MEC."}<br><b style="color:var(--ink)">Censo da Educação Superior/Inep</b> — 2009–2024<br><b style="color:var(--ink)">Cadastro e-MEC</b></p></section>`}
+
+/* ---------- telas: LISTA ---------- */
+function cursosTela(){
+ const k=curMod(),rows=[["Medicina","UFMG","Belo Horizonte/MG",0,5,4],["Medicina","UFJF","Juiz de Fora/MG",-58,4,4],["Medicina","UFU","Uberlândia/MG",-66,4,3],["Medicina","UFOP","Ouro Preto/MG",-71,4,4],["Medicina","UFSJ","Divinópolis/MG",-79,3,3]];
+ const hoje=S.mode==="hoje";
+ return `<h1 class="ttl" style="font-size:24px">Cursos</h1><div class="search">⌕ <b>medicina</b> · Minas Gerais</div>
+ ${hoje?"":`<button class="modbtn" data-sheet="mod" style="margin-bottom:10px"><span><small>Mostrando o corte de</small><span class="m">${MOD[k].n}</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>`}
+ ${rows.map(([n,s,p,d,cc,cpc],i)=>hoje
+  ?`<div class="lrow" data-go="curso"><div class="n">${n.toUpperCase()} · ${s}</div><div class="p">${p}</div><div class="nums"><span><b>${f1(MINC[6]+d)}</b>nota de corte<span class="flag">1</span></span><span><b>${cc}</b>CC<span class="flag">2</span></span></div></div>`
+  :`<div class="lrow" data-go="curso"><div class="n">${n} · ${s}</div><div class="p">${p}</div><div class="nums"><span class="me"><b>${f1(MOD[k].c[6]+d)}</b>sua cota</span><span><b>${f1(MOD.AC.c[6]+d)}</b>ampla</span><span><b>${cpc}/5</b>nota do MEC · ${cpc>=4?"bom":"regular"}</span></div></div>`).join("")}`;
+}
+
+/* ---------- telas: PERFIL ---------- */
+function perfilTela(){
+ if(S.mode==="hoje") return `<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+ <h1 class="ttl" style="font-size:21px">Cotas</h1><p class="sub" style="color:var(--ink2);font-size:13px">São dados sensíveis. Sem eles o chat funciona, mas não sabe suas cotas. Você pode revogar depois — aí eles são apagados.</p>
+ <div class="q"><span class="ql">Cursou todo o ensino médio em escola pública, ou em escola comunitária do campo?</span><div class="yn"><button aria-pressed="true">Sim</button><button>Não</button></div></div>
+ <div class="card" style="border-left:3px solid var(--accent)"><label style="display:flex;gap:8px;font-size:13px"><input type="checkbox" checked> Usar cor/raça, renda e deficiência para calcular onde eu concorro</label></div>
+ <div class="empty">O resultado fica só no chat.<span class="flag">1</span> A ficha do curso e a lista continuam mostrando "menor corte entre as modalidades".</div>
+ <button class="cta" style="opacity:.9">Continuar</button>`;
+ const p=S.perfil,q=(id,l)=>`<div class="q"><span class="ql">${l}</span><div class="yn">${[["1","Sim"],["0","Não"]].map(([v,t])=>`<button data-pf="${id}" data-v="${v}" aria-pressed="${String(p[id])===v}">${t}</button>`).join("")}</div></div>`;
+ const e=elig(),b=best();
+ return `<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+ <h1 class="ttl" style="font-size:21px">Onde você concorre?</h1><p class="sub" style="color:var(--ink2);font-size:13px;margin:0 0 14px">Com estas respostas, a gente mostra a nota de corte certa para você em todo curso. São dados sensíveis e você pode apagar quando quiser.</p>
+ ${q("ep","Fez todo o ensino médio em escola pública?")}
+ ${p.ep?q("renda","A renda da sua família é de até 1 salário mínimo por pessoa?")+q("ppi","Você é preto, pardo ou indígena?")+q("q","Você é quilombola?")+q("pcd","Você é pessoa com deficiência?"):""}
+ <div class="card" style="margin-top:6px"><h2 style="font-size:15px">Você pode concorrer em ${e.length} ${e.length===1?"modalidade":"modalidades"}</h2><p class="sub">Exemplo: Medicina na UFMG, corte de 2025.</p>
+ <div class="elig">${e.map(k=>`<div class="${k===b?"best":""}"><span>${MOD[k].n}<small>${k===b?"menor corte para você":MOD[k].d}</small></span><span class="c">${f1(MOD[k].c[6])}</span></div>`).join("")}</div></div>
+ <button class="cta" data-go="curso" data-setbest="1">Ver Medicina na UFMG com a minha cota</button>`;
+}
+
+/* ---------- telas: IES ---------- */
+function iesTela(){
+ const head=`<div class="crumb"><a>Instituições</a> / UFMG</div><h1 class="ttl">Universidade Federal de Minas Gerais <span class="s">· UFMG</span></h1><div class="chips"><span class="chip">Federal</span><span class="chip">Universidade</span></div>`;
+ if(S.mode==="hoje") return head+`
+ <section class="card"><h2>Que benefícios e auxílios existem?</h2><p class="sub">Registros extraídos de páginas e editais institucionais; confirme condições e vigência na fonte.</p>
+ <div class="scroll"><table class="t"><thead><tr><th>Benefício</th><th>Público</th><th class="n">Valor</th><th>Fonte</th></tr></thead><tbody>
+ <tr><td>Bolsa Auxílio<span class="flag">2</span></td><td>Discentes em situação de vulnerabilidade socioeconômica conforme Resolução nº 04/2017</td><td class="n">R$ 400,00</td><td><u>abrir fonte</u></td></tr>
+ <tr><td>Bolsa de Iniciação Artística<span class="flag">1</span></td><td>Estudantes regularmente matriculados</td><td class="n">—</td><td><u>abrir fonte</u></td></tr>
+ <tr><td>Auxílio Moradia</td><td>Discentes com renda per capita até 1,5 SM, oriundos de outra UF</td><td class="n">R$ 800,00</td><td><u>abrir fonte</u></td></tr>
+ <tr><td>Auxílio Transporte</td><td>—</td><td class="n">R$ 250,00</td><td><u>abrir fonte</u></td></tr>
+ <tr><td>Auxílio Permanência</td><td>Ingressantes L1, L2, L9, L10</td><td class="n">R$ 700,00</td><td><u>abrir fonte</u></td></tr>
+ </tbody></table></div></section>
+ <section class="card"><h2>Como foi o histórico no Sisu?</h2><p class="sub">Resumo da última edição válida (SiSU 2025).</p>
+ <div class="stats"><div><div class="v">11</div><div class="l">edições válidas</div></div><div><div class="v">94</div><div class="l">cursos participantes</div></div><div><div class="v">6.312</div><div class="l">vagas na última edição</div></div><div><div class="v acc">712,4</div><div class="l">corte médio<span class="flag">3</span></div></div></div></section>`;
+ const bf=S.bf;
+ let list=BOLSAS.filter(b=>{if(bf.status==="aberto"&&!(b.st==="aberto"||b.st==="fluxo"))return false;if(bf.status==="encerrado"&&b.st!=="encerrado")return false;if(bf.campus&&b.campi.length&&!b.campi.includes(bf.campus))return false;if(!bf.velhos&&b.ano<2025)return false;return true});
+ list.sort((a,b)=>bf.ord==="valor"?(b.v??-1)-(a.v??-1):bf.ord==="vagas"?(b.vg??-1)-(a.vg??-1):(a.ate?new Date(a.ate):9e15)-(b.ate?new Date(b.ate):9e15));
+ const nOpen=BOLSAS.filter(b=>b.st==="aberto").length;
+ const dt=s=>new Date(s+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
+ return head+`
+ <section class="card"><h2>Que bolsas e auxílios você pode pedir?</h2><p class="sub">${nOpen} com inscrição aberta agora. Confira as regras no edital.</p>
+  <div class="fbar">${[["aberto","Abertas agora"],["todos","Todas"],["encerrado","Encerradas"]].map(([v,t])=>`<button class="pill" data-bf="status" data-v="${v}" aria-pressed="${bf.status===v}">${t}</button>`).join("")}</div>
+  <div class="sel"><select data-bfs="ord" aria-label="Ordenar"><option value="prazo" ${bf.ord==="prazo"?"selected":""}>Prazo mais próximo</option><option value="valor" ${bf.ord==="valor"?"selected":""}>Maior valor</option><option value="vagas" ${bf.ord==="vagas"?"selected":""}>Mais vagas</option></select>
+  <select data-bfs="campus" aria-label="Campus"><option value="">Todos os campi</option>${["Belo Horizonte","Montes Claros"].map(c=>`<option ${bf.campus===c?"selected":""}>${c}</option>`).join("")}</select></div>
+  ${list.length?list.map(b=>{const d=b.ate?Math.ceil((new Date(b.ate+"T12:00:00")-HOJE)/864e5):null;
+   const st=b.st==="aberto"?`<span class="st st-open">Aberto · faltam ${d} dias</span>`:b.st==="fluxo"?`<span class="st st-cont">Peça quando quiser</span>`:`<span class="st st-closed">Encerrado</span>`;
+   return `<div class="b ${b.st==="encerrado"?"dim":""}">${st}<h4>${b.n}</h4><div class="val">${b.v?`R$ ${fi(b.v)} <small>${b.per}</small>`:`<small>valor não informado no edital</small>`}</div><div class="pub">${b.pub}</div>
+   <div class="tags"><span>📍 ${b.campi.length?"Só "+b.campi.join(", "):"Todos os campi"}</span>${b.vg?`<span>${fi(b.vg)} vagas</span>`:""}${b.ate?`<span>${b.st==="encerrado"?"terminou":"até"} ${dt(b.ate)}</span>`:""}</div><a>Ver edital ${b.ano} →</a></div>`}).join(""):`<div class="empty">Nenhum auxílio com esses filtros.</div>`}
+  <label class="chk"><input type="checkbox" data-bfc="velhos" ${bf.velhos?"checked":""}> Mostrar editais de antes de 2025 (1)</label>
+ </section>
+ <section class="card"><h2>Como foi no Sisu?</h2><p class="sub">Sisu 2025.</p>
+  <div class="stats"><div><div class="v">94</div><div class="l">cursos no Sisu</div></div><div><div class="v">6.312</div><div class="l">vagas oferecidas</div></div>
+  <div style="grid-column:1/-1;cursor:pointer" data-go="curso"><div class="v acc">818,0</div><div class="l">corte mais alto na ampla: <b>Medicina</b> →</div></div>
+  <div style="grid-column:1/-1"><div class="v">612,3</div><div class="l">corte mais baixo na ampla: <b>Pedagogia (noturno)</b></div></div></div>
+ </section>`;
+}
+
+/* ---------- notas laterais ---------- */
+const NOTES={
+ curso:{hoje:["Ficha do curso, como está hoje",["\"697,0, na modalidade de menor corte\": não diz qual é. Aqui é PcD com renda baixa.","A linha laranja é \"menor corte entre cotas\". Cada ano pode ser um grupo diferente.","A tabela usa 4 grupos antigos. Desde 2024 o Sisu tem 9 modalidades. \"Escola pública 0\" aparece de verdade no site (ex.: Administração FURG).","Quatro siglas em linhas sobrepostas, sem explicar o que cada uma mede.","\"Área CINE\" e \"UF\" são termos técnicos."],"CursoDetail.tsx · portal-copy.ts"],
+       prop:["Ficha do curso, proposta",["A ficha já abre na modalidade do perfil do aluno. Toque no seletor verde para trocar.","A nota do aluno vira uma linha no gráfico, com resposta em frase. Use o − e o + e veja mudar.","Vagas, inscritos e candidatos por vaga da mesma modalidade. Esses dados existem nos relatórios do Sisu de 2024 e 2025.","MEC: uma nota em destaque, com tradução (\"Bom\"). Os outros índices aparecem com \"?\".","\"Cursos da mesma área, primeiro em MG\", já com o corte da cota do aluno."],"Pedidos da reunião de 23/10/2026: série por modalidade, seletor de cota, tooltip nos índices, linguagem simples."]},
+ cursos:{hoje:["Lista de cursos, como está hoje",["A \"nota de corte\" da lista é a menor entre todas as cotas, sem aviso. Compara coisas diferentes entre cursos.","\"CC\" aparece sem explicação."],"CursosIndex.tsx · Curso.notaCorte"],
+         prop:["Lista de cursos, proposta",["Cada curso mostra o corte da cota do aluno e o da ampla lado a lado.","A nota do MEC vem com palavra: bom, regular.","A modalidade se troca no topo e vale para a lista inteira."],"Depende do perfil (cadastro previsto na próxima versão)."]},
+ perfil:{hoje:["Questionário de cotas, como está hoje",["O questionário já existe e já calcula onde o aluno concorre. O resultado só vai para o chat. Ficha e lista não usam."],"profile/wizard/StepQuotas.tsx"],
+         prop:["Minha cota, proposta",["Perguntas de sim ou não, e o resultado aparece na hora: em quais modalidades a pessoa pode concorrer.","Mostra qual delas teve o menor corte, com um exemplo real de curso.","O botão leva direto à ficha do curso já na modalidade certa. Teste respondendo \"Sim\" para deficiência."],"Liga o perfil (próxima versão) à visualização de notas, como combinado na reunião."]},
+ ies:{hoje:["Instituição, como está hoje",["Edital de 2018 aparece igual a um aberto. Não há ano, prazo nem status, embora o dado tenha o campo ano.","Siglas e texto de edital (SM, UF, L1/L2, Resolução). Não diz que a Bolsa Auxílio só vale em Montes Claros.","\"Corte médio\" mistura ampla e cotas. O número não descreve a nota de nenhum candidato."],"IesDetail.tsx · BeneficioIes · sisuResumo.corteMedio"],
+      prop:["Instituição, proposta",["Começa pelo que está aberto agora, com contagem de dias.","Ordena por prazo, valor ou vagas e filtra por campus (troque para Montes Claros).","Edital antigo fica escondido, com opção de mostrar.","O \"corte médio\" sai. Entram o corte mais alto e o mais baixo na ampla, com o nome do curso."],"Precisa de campos novos na extração dos 398 editais: prazo, vagas, valor numérico e campus."]},
+};
+
+/* ---------- render ---------- */
+function render(keepScroll){
+ const st=keepScroll?view.scrollTop:0;
+ app.classList.toggle("dark",S.theme==="dark");
+ view.innerHTML={curso:S.mode==="hoje"?cursoHoje:cursoProp,cursos:cursosTela,perfil:perfilTela,ies:iesTela}[S.screen]();
+ view.scrollTop=st;
+ $("#scrList").innerHTML=SCREENS.map(s=>`<button type="button" data-go="${s.id}" aria-pressed="${S.screen===s.id}">${s.t}<small>${s.d}</small></button>`).join("");
+ $$(".mode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
+ $("#mtabs").innerHTML=SCREENS.map(s=>`<button type="button" data-go="${s.id}" aria-pressed="${S.screen===s.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[s.id]}</svg>${SHORT[s.id]}</button>`).join("");
+ const [t,items,src]=NOTES[S.screen][S.mode];
+ $("#notes").innerHTML=`<button type="button" class="nclose" data-notes="close">Fechar</button><span class="tag ${S.mode}">${S.mode==="hoje"?"Hoje":"Proposta"}</span><h2>${t}</h2><ol>${items.map(i=>`<li>${i}</li>`).join("")}</ol><div class="src">${src}</div><div class="mx"><a class="doc" href="analise.html">Ver a análise completa →<small>Diagnóstico do código e o que os dados permitem</small></a><div class="theme" role="group" aria-label="Tema do celular"><button type="button" data-th="light" aria-pressed="${S.theme==="light"}">Claro</button><button type="button" data-th="dark" aria-pressed="${S.theme==="dark"}">Escuro</button></div></div>`;
+ $$(".theme button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.th===S.theme)));
+ $("#whyBtn").textContent=`O que mudou (${items.length})`;
+ if(S.mode==="hoje")$("#notes ol").style.listStyle="none",$("#notes ol").style.paddingLeft="0",$$("#notes li").forEach((li,i)=>li.innerHTML=`<span class="flag" style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#c34f52;color:#fff;font-size:10px;font-weight:700;margin-right:6px">${i+1}</span>`+li.innerHTML);
+}
+function openSheet(){
+ const e=elig(),k=curMod();
+ $("#sheet").innerHTML=`<div class="grab"></div><h3>Escolha a modalidade</h3><p>Pelo seu perfil, você pode concorrer nas destacadas. As outras ficam visíveis para comparar.</p>
+ ${ORDEM.map(x=>`<button class="opt ${e.includes(x)?"":"off"}" data-pick="${x}" aria-pressed="${x===k}"><span>${MOD[x].n}<small>${e.includes(x)?MOD[x].d:"fora do seu perfil"}</small></span><span class="c">${f1(MOD[x].c[6])}</span></button>`).join("")}
+ <button class="link" data-go="perfil">Responder as perguntas de cota de novo →</button>`;
+ $("#sheet").classList.add("on");$("#scrim").classList.add("on");
+}
+function closeAll(){$("#sheet").classList.remove("on");$("#menu").classList.remove("on");$("#scrim").classList.remove("on")}
+function notes(open){$("#notes").classList.toggle("open",open);$("#mscrim").classList.toggle("on",open);if(open)$("#whyBtn").classList.remove("ping")}
+function ping(){if(matchMedia("(max-width:760px)").matches)$("#whyBtn").classList.add("ping")}
+function go(id){S.screen=id;closeAll();notes(false);render(false);ping()}
+
+$("#menu").innerHTML=SCREENS.map(s=>`<button data-go="${s.id}">${s.t}<small>${s.d}</small></button>`).join("");
+$("#menuBtn").onclick=()=>{$("#menu").classList.add("on");$("#scrim").classList.add("on")};
+$("#scrim").onclick=closeAll;
+document.addEventListener("click",ev=>{
+ const t=ev.target.closest("[data-notes],[data-go],[data-mode],[data-th],[data-sheet],[data-pick],[data-step],[data-toggle],[data-tip],[data-pf],[data-bf]");
+ if(!t)return;
+ if(t.dataset.notes)return notes(t.dataset.notes==="open");
+ if(t.dataset.setbest){S.mod=best()}
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.dataset.mode){S.mode=t.dataset.mode;closeAll();render(true);return ping()}
+ if(t.dataset.th){S.theme=t.dataset.th;return render(true)}
+ if(t.dataset.sheet)return openSheet();
+ if(t.dataset.pick){if(t.classList.contains("off"))return;S.mod=t.dataset.pick;closeAll();return render(true)}
+ if(t.dataset.step){S.nota=Math.max(300,Math.min(1000,S.nota+ +t.dataset.step));return render(true)}
+ if(t.dataset.toggle){S[t.dataset.toggle]=!S[t.dataset.toggle];return render(true)}
+ if(t.dataset.tip){S.tips[t.dataset.tip]=!S.tips[t.dataset.tip];return render(true)}
+ if(t.dataset.pf){S.perfil[t.dataset.pf]=+t.dataset.v;S.mod=null;return render(true)}
+ if(t.dataset.bf){S.bf.status=t.dataset.v;return render(true)}
+});
+document.addEventListener("change",ev=>{
+ const t=ev.target;
+ if(t.id==="nt"){S.nota=Math.max(300,Math.min(1000,+t.value||0));render(true)}
+ if(t.dataset.bfs){S.bf[t.dataset.bfs]=t.value;render(true)}
+ if(t.dataset.bfc){S.bf.velhos=t.checked;render(true)}
+});
+/* comandos vindos da apresentação */
+{const q=new URLSearchParams(location.search);if(q.get("screen"))S.screen=q.get("screen");if(q.get("mode"))S.mode=q.get("mode");if(q.get("semCad"))S.semCad=q.get("semCad")==="1";}
+addEventListener("message",e=>{const d=e.data&&e.data.bora;if(!d)return;Object.assign(S,d);S.pt=null;closeAll();notes(false);render(false)});
+render(false);
+})();
+</script>
+
+</html>

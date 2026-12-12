@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bora · Análise das melhorias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ef; --paper:#fffdf8; --ink:#1d1f1c; --muted:#5d625a; --subtle:#8a8f86;
+  --line:#e2ded3; --line2:#cfc9bb; --accent:#1f6f54; --accent-soft:#e3f0ea;
+  --warn:#b4690e; --warn-soft:#fbefdc; --danger:#b23a2e; --danger-soft:#f8e3df;
+  --ok:#1f6f54; --chart-ref:#b9b4a6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151714; --paper:#1d201c; --ink:#ecebe5; --muted:#a9ada3; --subtle:#7d8278; --line:#2e322c; --line2:#41463e;
+  --accent:#5cc49b; --accent-soft:#1d3229; --warn:#e3a54a; --warn-soft:#3a2d18; --danger:#ef7b6d; --danger-soft:#3b211d; --ok:#5cc49b; --chart-ref:#5a5f55;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#151714; --paper:#1d201c; --ink:#ecebe5; --muted:#a9ada3; --subtle:#7d8278; --line:#2e322c; --line2:#41463e;
+  --accent:#5cc49b; --accent-soft:#1d3229; --warn:#e3a54a; --warn-soft:#3a2d18; --danger:#ef7b6d; --danger-soft:#3b211d; --ok:#5cc49b; --chart-ref:#5a5f55;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 16px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.2;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 80px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px}
+nav.top .in{max-width:1040px;margin:0 auto;display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px}
+nav.top a{color:var(--muted);text-decoration:none}
+nav.top a:hover{color:var(--accent)}
+header.hero{padding:36px 0 8px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+header.hero h1{font-size:clamp(28px,4.4vw,42px);margin:8px 0 12px;max-width:22ch}
+header.hero p{color:var(--muted);max-width:68ch;margin:0 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;color:var(--muted);background:var(--paper)}
+section.blk{margin-top:56px}
+.num{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:13px}
+section.blk>h2{font-size:clamp(22px,3vw,28px);margin:4px 0 8px}
+section.blk>.lead{color:var(--muted);max-width:70ch;margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-right:4px;margin-bottom:8px}
+.t-site{background:var(--accent-soft);color:var(--accent)}
+.t-cod{background:var(--warn-soft);color:var(--warn)}
+.t-reu{background:var(--danger-soft);color:var(--danger)}
+.where{display:block;margin-top:10px;font-size:12px;color:var(--subtle)}
+ul.plain{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+ul.plain li{margin:4px 0}
+
+/* comparador */
+.compare{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg{display:flex;gap:0;border-bottom:1px solid var(--line);background:var(--bg)}
+.seg button{flex:1;appearance:none;border:0;background:transparent;padding:12px 10px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.seg button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent);background:var(--paper)}
+.seg button .k{font-size:11px;display:block;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);font-weight:500}
+.pane{padding:22px}
+.mock-title{font-family:"Source Serif 4",Georgia,serif;font-size:20px;margin:0 0 4px}
+.mock-sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+.callouts{margin-top:16px;display:grid;gap:8px}
+.callout{display:flex;gap:10px;font-size:13.5px;color:var(--ink);background:var(--danger-soft);border-radius:8px;padding:9px 12px}
+.callout b.n{flex:0 0 20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;display:grid;place-items:center;font-size:11px}
+.callout.good{background:var(--accent-soft)}
+.callout.good b.n{background:var(--accent)}
+.badge-n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:10px;font-weight:600;vertical-align:middle;margin-left:4px}
+
+/* gauge (hoje) */
+.gauge{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--danger-soft),var(--warn-soft) 50%,var(--accent-soft));margin:26px 0 34px}
+.gauge .mk{position:absolute;top:-6px;width:2px;height:26px;background:var(--ink)}
+.gauge .mk span{position:absolute;top:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--muted);text-align:center;line-height:1.3}
+.gauge .mk span b{display:block;color:var(--ink);font-family:"IBM Plex Mono",monospace}
+
+/* chart */
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--subtle)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+/* proposta nota */
+.two{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.side{border-right:1px solid var(--line);padding-right:22px}
+@media (max-width:760px){.side{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:18px}}
+.side h4{margin:0 0 4px;font-size:14px}
+.side .hint{font-size:12px;color:var(--subtle);margin:0 0 12px}
+.q{margin:0 0 12px}
+.q .ql{font-size:13px;margin-bottom:5px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.elig{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.elig button{width:100%;text-align:left;appearance:none;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.elig button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.elig .c{font-family:"IBM Plex Mono",monospace;font-weight:500}
+.elig small{display:block;color:var(--subtle);font-size:11px}
+.scorebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.scorebox label{font-size:13px;font-weight:600}
+.scorebox input[type=number]{width:96px;font:inherit;font-family:"IBM Plex Mono",monospace;font-size:16px;padding:6px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--paper);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 4px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500}
+.kpi .l{font-size:12px;color:var(--muted)}
+.verdict{border-radius:8px;padding:12px 14px;font-size:14px;margin-top:12px}
+.v-ok{background:var(--accent-soft)} .v-mid{background:var(--warn-soft)} .v-low{background:var(--danger-soft)}
+.fine{font-size:12px;color:var(--subtle);margin-top:10px}
+.linkbtn{appearance:none;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-weight:600;color:var(--muted);font-size:12px}
+table.t td.n,table.t th.n{text-align:right;font-family:"IBM Plex Mono",monospace}
+.scroll{overflow-x:auto}
+
+/* qualidade */
+.score-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dial{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);flex:0 0 auto}
+.dial div{width:74px;height:74px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:500}
+.dial small{font-size:12px;color:var(--subtle)}
+.scale{display:flex;gap:4px;margin-top:8px}
+.scale span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.scale span.on{background:var(--accent)}
+.scale-l{display:flex;justify-content:space-between;font-size:11px;color:var(--subtle);margin-top:3px}
+.idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:18px}
+.idx .it{border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:relative}
+.idx .it .top{display:flex;justify-content:space-between;align-items:center}
+.idx .it .nm{font-weight:600;font-size:14px}
+.idx .it .vl{font-family:"IBM Plex Mono",monospace;font-size:18px}
+.idx .it .ds{font-size:12px;color:var(--muted)}
+.qm{appearance:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);background:var(--paper);color:var(--muted);font:600 12px/1 "IBM Plex Sans",sans-serif;cursor:pointer;margin-left:6px;vertical-align:1px}
+.qm[aria-expanded="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tip{font-size:12.5px;background:var(--ink);color:var(--paper);border-radius:6px;padding:8px 10px;margin-top:8px;line-height:1.45}
+
+/* bolsas */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.toolbar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toolbar .lbl{font-size:12px;color:var(--subtle);margin-right:2px}
+select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--paper);color:var(--ink)}
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.b{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--paper);display:flex;flex-direction:column;gap:6px}
+.b .st{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:2px 7px;align-self:flex-start}
+.st-open{background:var(--accent-soft);color:var(--accent)}
+.st-closed{background:var(--line);color:var(--muted)}
+.st-cont{background:var(--warn-soft);color:var(--warn)}
+.b h5{margin:0;font-size:15px;font-family:"Source Serif 4",Georgia,serif}
+.b .val{font-family:"IBM Plex Mono",monospace;font-size:17px}
+.b .row{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.b .loc{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.b a{font-size:12.5px;color:var(--accent)}
+.b.dim{opacity:.6}
+.empty{border:1px dashed var(--line2);border-radius:8px;padding:16px;color:var(--subtle);font-size:13px}
+.toggle{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+
+pre.code{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.55 "IBM Plex Mono",monospace;overflow-x:auto;margin:10px 0 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 50px;position:relative;font-size:14px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.steps li span{color:var(--muted);display:block;font-size:13px}
+footer{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--subtle)}
+.illus{display:inline-block;font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:2px 7px;margin-left:6px;vertical-align:middle;font-family:"IBM Plex Sans",sans-serif}
+</style>
+</head>
+<body>
+<nav class="top"><div class="in">
+  <a href="./" style="color:var(--accent);font-weight:600">← Protótipo no celular</a>
+  <a href="#rodada3">Retorno de 21/11</a>
+  <a href="#rodada2">Retorno de 20/11</a>
+  <a href="#diagnostico">1 · Diagnóstico</a>
+  <a href="#nota">2 · Nota de corte</a>
+  <a href="#mec">3 · Avaliação do MEC</a>
+  <a href="#bolsas">4 · Bolsas e auxílios</a>
+  <a href="#ajustes">5 · Ajustes rápidos</a>
+  <a href="#dados">6 · Dados e próximos passos</a>
+</div></nav>
+
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Bora pra Universidade · proposta de melhorias</div>
+  <h1>Menos siglas, mais decisão para quem vem da escola pública</h1>
+  <p>Este protótipo junta duas análises: o que eu mudaria olhando o site e o código atuais, e o que saiu da reunião de 23/10/2026 sobre visualização dos dados do Sisu. Cada bloco mostra <b>como está hoje</b> e <b>como eu proponho</b>, com uma versão que dá para clicar.</p>
+  <p>Os números dos protótipos são <b>ilustrativos</b>. Servem para mostrar a forma, não para orientar candidato.</p>
+  <div class="meta">
+    <span class="pill">Base: boraprauniversidade.app</span>
+    <span class="pill mono">repo main · 3fb1df7</span>
+    <span class="pill">Reunião de 23/10/2026</span>
+  </div>
+</header>
+
+<!-- RODADA 3 -->
+<section class="blk" id="rodada3">
+  <div class="num">00</div>
+  <h2>Retorno de 21/11/2026: instituições</h2>
+  <p class="lead">Esta rodada usa <b>dados reais</b> lidos do site público em 21/11/2026: a lista das 367 instituições e a página da UFRJ, com cursos, campi, índices do MEC, docentes e auxílios. Os campi de cada curso vieram dos dados do mapa. Só o corte por modalidade e a nota do aluno continuam ilustrativos.</p>
+  <div style="overflow-x:auto"><table class="t"><thead><tr><th>Retorno</th><th>O que mudou no protótipo</th><th>O que os dados mostraram</th></tr></thead><tbody><tr><td>Lista de instituições em ordem alfabética, com 1/3 da primeira página sem cursos (Gabriel)</td><td>Ordem por número de cursos como padrão, com opções de nota do MEC e nome. As 78 instituições sem curso de graduação ficam escondidas, com opção de mostrar.</td><td>Na primeira página de hoje, 9 das 20 têm zero cursos. Contar cursos favorece quem tem muitos polos (UEA 591, UNEB 411). Ordenar por alunos exige trazer as matrículas do Censo.</td></tr><tr><td>Mesmo tratamento do curso para IGC e CI (Gabriel)</td><td>Nota em destaque com palavra, siglas por extenso, ano de cada índice, ordem fixa IGC e depois CI, "não disponível" quando falta e contagem real: 31 de 250 instituições com IGC tiraram 5; entre 69 universidades federais, 20.</td><td>O CI da UFRJ é de 2011. Mostrar o ano evita tratar uma visita antiga como atual.</td></tr><tr><td>Filtro de campus ou coluna com o campus, decidido por condição (Gabriel e Jonas)</td><td>Instituição com mais de 3 campi ganha filtro; com até 3, o campus aparece em cada curso. O protótipo tem um botão para ver os dois modos.</td><td>Na UFRJ, Medicina aparece duas vezes: 823,6 no Fundão e 810,7 em Macaé. Hoje a tela não diz qual é qual.</td></tr><tr><td>Link para o mapa (Gabriel)</td><td>"Ver os campi no mapa" abre /mapa?q=UFRJ, que já funciona.</td><td></td></tr><tr><td>Tirar o "corte médio" (Gabriel e Jonas)</td><td>Saiu. O bloco do Sisu fica no topo, na modalidade do aluno.</td><td></td></tr><tr><td>"Integral (sem…" cortado em "corpo docente" (Gabriel)</td><td>Nomes por extenso ("Integral sem dedicação exclusiva"), com o percentual na mesma linha e a barra embaixo, o que cabe no celular.</td><td></td></tr><tr><td>Auxílios ocupam até 80% da página da UFRJ; proposta com base na UFRJ (Gabriel e Jonas)</td><td>A página da instituição mostra 3 auxílios do perfil e um botão para uma página própria. Nela, 164 registros viram 16 grupos, com os ativos em cima e os encerrados recolhidos, filtro por perfil e por campus.</td><td>Dos 164 registros, 88 têm nomes diferentes, 106 não têm ano e 126 não têm valor. O status foi deduzido pelo ano e precisa virar campo na extração.</td></tr></tbody></table></div>
+  <p class="lead" style="margin-top:14px"><b>Para trazer do banco:</b> matrículas por instituição (Censo), campo de status e prazo nos editais, valor numérico e campus de cada auxílio, e a regra de quantos campi definem uma instituição "grande".</p>
+</section>
+
+<!-- 0 RODADA 2 -->
+<section class="blk" id="rodada2">
+  <div class="num">00</div>
+  <h2>Retorno de 20/11/2026 e o que mudou</h2>
+  <p class="lead">O protótipo foi ajustado com o retorno do Jonas, do Gabriel e do Mizael. Cada linha abaixo já está no <a href="./">protótipo no celular</a>. As seções seguintes mostram a primeira rodada.</p>
+  <div style="overflow-x:auto"><table class="t"><thead><tr><th>Quem</th><th>Retorno</th><th>O que mudou no protótipo</th></tr></thead><tbody><tr><td>Jonas</td><td>A página da instituição tem só bolsas e um card pequeno do Sisu, focado na ampla. Acesso vem antes de permanência.</td><td>A página abre pelo Sisu na modalidade do aluno, com a lista de cursos, o corte de cada um e a nota dele. Bolsas e auxílios ficam no fim, como "Depois de entrar".</td></tr><tr><td>Jonas</td><td>O card "Qual a sua nota de corte?" ficou carregado. A comparação com a ampla não agrega para quem concorre.</td><td>Saiu o número da ampla e a tabela das 9 modalidades. O card mostra a nota do aluno e o corte da modalidade dele.</td></tr><tr><td>Jonas</td><td>Editar a nota do ENEM de 5 em 5 é uma experiência ruim.</td><td>A nota não se edita mais na ficha. Vem do perfil, onde o aluno digita as notas de cada área por edição.</td></tr><tr><td>Jonas e Gabriel</td><td>Média simples ou ponderada? Cada curso tem pesos e há 3 edições do ENEM. Usar o perfil cadastrado.</td><td>Para cada curso, a nota é a média ponderada com os pesos daquele curso, na melhor das 3 edições. "Como calculamos" mostra os pesos e as 3 contas. O cálculo usa a ferramenta que já existe no MCP. O texto do card avisa que o corte também é ponderado.</td></tr><tr><td>Jonas</td><td>Expandir as siglas. O ENADE é feito só pelos concluintes.</td><td>CPC, CC, ENADE e IDD aparecem por extenso. O ENADE é descrito como prova dos concluintes.</td></tr><tr><td>Jonas</td><td>"Poucos cursos tiram 5" não tem fonte. Dá para calcular e exibir.</td><td>A frase saiu. Entra a distribuição das notas entre os cursos da mesma área (quantos tiraram 1, 2, 3, 4 e 5), a calcular na base do Inep.</td></tr><tr><td>Mizael e Jonas</td><td>Quando faltar algum índice do MEC: ordem de prioridade, "não disponível" ou ocultar.</td><td>Ordem fixa CPC, CC, ENADE e IDD. O índice que falta aparece como "não disponível" e o destaque passa para o próximo. Há um botão para simular um curso sem CPC.</td></tr><tr><td>Gabriel e Jonas</td><td>Ver valores no gráfico sem ir à tabela. Mostrar a linha da nota da pessoa e o corte da modalidade dela; tirar a ampla; deixar o corte mais recente visível.</td><td>O gráfico tem só a linha da modalidade do aluno e a linha da nota dele. O corte de 2025 fica escrito; os outros anos aparecem ao tocar no ponto.</td></tr><tr><td>Gabriel</td><td>Filtrar os cursos da instituição por campus.</td><td>A lista de cursos da instituição tem filtro por campus e ordenação por chance, corte ou nome.</td></tr></tbody></table></div>
+  <p class="lead" style="margin-top:14px"><b>Para conferir no banco:</b> os pesos de cada curso por edição do Sisu, a regra exata de quais edições do ENEM contam em cada ano, o campus de cada curso e a distribuição real das notas do MEC por área.</p>
+</section>
+
+<!-- 1 DIAGNÓSTICO -->
+<section class="blk" id="diagnostico">
+  <div class="num">01</div>
+  <h2>O que eu mudaria no projeto</h2>
+  <p class="lead">O projeto já tem uma base sólida: cita fonte em tudo, oferece tabela como alternativa aos gráficos, avisa que nota de corte não garante vaga e tem testes extensos. Os problemas estão em <b>como os números chegam ao estudante</b>, não em quais números existem.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag t-reu">reunião</span><span class="tag t-cod">código</span>
+      <h3>A nota de corte esconde a cota</h3>
+      <p>A ficha do curso mostra "menor corte entre as modalidades" sem dizer qual modalidade é. Quem lê "680" não sabe que é a nota de PcD com renda, e pode achar que tem chance quando não tem.</p>
+      <span class="where mono">CursoDetail.tsx · sisu.corteMin / corteMinCotas</span></div>
+    <div class="card"><span class="tag t-reu">reunião</span><span class="tag t-cod">código</span>
+      <h3>"Corte médio" mistura grupos diferentes</h3>
+      <p>A ficha da instituição mostra um corte médio. A média entre ampla concorrência e PcD não descreve a nota de ninguém.</p>
+      <span class="where mono">IesDetail.tsx · sisuResumo.corteMedio</span></div>
+    <div class="card"><span class="tag t-reu">reunião</span><span class="tag t-cod">código</span>
+      <h3>Quatro siglas num gráfico só</h3>
+      <p>CC, CPC, ENADE e IDD aparecem como quatro linhas de 1 a 5, sem explicar o que cada uma mede. Para um aluno do ensino médio, o gráfico não ajuda a decidir.</p>
+      <span class="where mono">CursoDetail.tsx · emecSeries</span></div>
+    <div class="card"><span class="tag t-reu">reunião</span><span class="tag t-cod">código</span>
+      <h3>Bolsas sem prazo, sem status, sem campus</h3>
+      <p>O dado já traz o ano e a confiança da extração, mas a tela ignora os dois. Edital de 2018 aparece igual a edital aberto, e bolsa que só vale em Macaé não diz isso.</p>
+      <span class="where mono">BeneficioIes.ano / confianca não são exibidos</span></div>
+    <div class="card"><span class="tag t-site">site</span><span class="tag t-cod">código</span>
+      <h3>Jargão de quem fez o banco de dados</h3>
+      <p>"Mesma área CINE, priorizando opções na mesma UF", "IES", "CC". São termos do e-MEC, não do estudante. Proposta: "Cursos da mesma área, primeiro no seu estado".</p>
+      <span class="where mono">CursoDetail.tsx · IesDetail.tsx · portal-copy.ts</span></div>
+    <div class="card"><span class="tag t-cod">código</span><span class="tag t-reu">reunião</span>
+      <h3>O perfil já sabe a cota, a ficha não usa</h3>
+      <p>O questionário de perfil já pergunta escola pública, renda, cor/raça e deficiência para "calcular onde eu concorro". Esse resultado poderia abrir a ficha do curso direto na modalidade certa.</p>
+      <span class="where mono">profile/wizard/StepQuotas.tsx</span></div>
+  </div>
+</section>
+
+<!-- 2 NOTA DE CORTE -->
+<section class="blk" id="nota">
+  <div class="num">02</div>
+  <h2>Nota de corte por modalidade de cota</h2>
+  <p class="lead">Pedido central da reunião: trocar a "faixa" por uma <b>série histórica de uma modalidade só</b>, escolhida pelo estudante ou já preenchida pelo perfil, comparada com a nota dele.</p>
+
+  <div class="compare" data-compare>
+    <div class="seg" role="group" aria-label="Comparar versões">
+      <button type="button" data-v="hoje" aria-pressed="false"><span class="k">Hoje</span>Como está no site</button>
+      <button type="button" data-v="prop" aria-pressed="true"><span class="k">Proposta</span>Por modalidade</button>
+    </div>
+
+    <div class="pane" data-pane="hoje" hidden>
+      <p class="mock-title">Qual é a nota de corte do Sisu? <span class="illus">ilustrativo</span></p>
+      <p class="mock-sub">Medicina · UFMG · faixa observada na última edição válida (2025).</p>
+      <div class="gauge" aria-hidden="true">
+        <div class="mk" style="left:20%"><span><b>697,0</b>menor corte entre<br>as modalidades <span class="badge-n">1</span></span></div>
+        <div class="mk" style="left:86%"><span><b>818,0</b>ampla concorrência</span></div>
+      </div>
+      <p class="mock-sub" style="margin-top:8px">Como a nota de corte variou a cada edição?</p>
+      <svg class="chart" id="chartHoje" viewBox="0 0 640 240" role="img" aria-label="Gráfico atual: ampla concorrência e menor corte entre cotas"></svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Ampla concorrência</span><span><i style="background:var(--warn)"></i>Menor corte entre cotas <span class="badge-n">2</span></span></div>
+      <div class="callouts">
+        <div class="callout"><b class="n">1</b><span>"Menor corte entre as modalidades" não diz qual. Aqui é PcD com renda baixa, grupo com menos vagas e menos inscritos. Quem não é PcD lê 697 e acha que entra.</span></div>
+        <div class="callout"><b class="n">2</b><span>A linha laranja troca de modalidade de um ano para o outro sem avisar: é sempre a menor nota do ano, seja qual for o grupo.</span></div>
+        <div class="callout"><b class="n">3</b><span>A tabela de vagas abaixo do gráfico tem 4 grupos (Ampla, PPI + renda, Escola pública, PcD), mas o Sisu usa 9 modalidades desde a Lei 14.723/2023.</span></div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="prop">
+      <div class="two">
+        <aside class="side">
+          <h4>Onde você concorre?</h4>
+          <p class="hint">No site real, isto vem preenchido pelo seu perfil. Você pode mudar aqui.</p>
+          <div class="q"><span class="ql">Fez todo o ensino médio em escola pública?</span>
+            <div class="chips" data-q="ep"><button class="chip" data-val="1" aria-pressed="true">Sim</button><button class="chip" data-val="0" aria-pressed="false">Não</button></div></div>
+          <div class="q" data-dep="ep"><span class="ql">Renda da família: até 1 salário mínimo por pessoa?</span>
+            <div class="chips" data-q="renda"><button class="chip" data-val="1" aria-pressed="true">Sim</button><button class="chip" data-val="0" aria-pressed="false">Não</button></div></div>
+          <div class="q" data-dep="ep"><span class="ql">Você é preto, pardo ou indígena?</span>
+            <div class="chips" data-q="ppi"><button class="chip" data-val="1" aria-pressed="true">Sim</button><button class="chip" data-val="0" aria-pressed="false">Não</button></div></div>
+          <div class="q" data-dep="ep"><span class="ql">Você é quilombola?</span>
+            <div class="chips" data-q="q"><button class="chip" data-val="1" aria-pressed="false">Sim</button><button class="chip" data-val="0" aria-pressed="true">Não</button></div></div>
+          <div class="q" data-dep="ep"><span class="ql">Você é pessoa com deficiência?</span>
+            <div class="chips" data-q="pcd"><button class="chip" data-val="1" aria-pressed="false">Sim</button><button class="chip" data-val="0" aria-pressed="true">Não</button></div></div>
+          <p class="ql" style="font-size:13px;font-weight:600;margin:16px 0 0">Você pode concorrer em:</p>
+          <ul class="elig" id="elig"></ul>
+        </aside>
+
+        <div>
+          <p class="mock-title">Medicina · UFMG <span class="illus">ilustrativo</span></p>
+          <p class="mock-sub" id="modTitle"></p>
+          <div class="scorebox">
+            <label for="notaEnem">Sua nota no ENEM</label>
+            <input id="notaEnem" type="number" min="300" max="1000" step="1" value="760">
+            <span class="fine" style="margin:0">média ponderada para o curso</span>
+          </div>
+          <svg class="chart" id="chartProp" viewBox="0 0 640 260" role="img" aria-label="Nota de corte da modalidade escolhida por edição"></svg>
+          <div class="legend" id="legProp"></div>
+          <div class="verdict" id="verdict"></div>
+          <div class="kpis" id="kpis"></div>
+          <p class="fine">Nota de corte é de edições passadas e não garante aprovação. Confira sempre o edital e o portal oficial do Sisu. <button class="linkbtn" id="tblBtn" type="button">Ver os números em tabela</button></p>
+          <div class="scroll" id="tblWrap" hidden></div>
+        </div>
+      </div>
+      <div class="callouts">
+        <div class="callout good"><b class="n">✓</b><span>Uma modalidade por vez, com nome por extenso. A ampla concorrência fica como referência discreta.</span></div>
+        <div class="callout good"><b class="n">✓</b><span>A nota do estudante vira uma linha no gráfico, com a resposta em frase: "em quantas edições você teria passado".</span></div>
+        <div class="callout good"><b class="n">✓</b><span>Vagas e inscritos da mesma modalidade, porque concorrência (candidatos por vaga) também decide. Esses números existem nos relatórios do Sisu de 2024 e 2025.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 MEC -->
+<section class="blk" id="mec">
+  <div class="num">03</div>
+  <h2>Avaliação do MEC sem siglas soltas</h2>
+  <p class="lead">A reunião sugeriu duas saídas: explicar cada índice com um "?" ou mostrar só o índice mais relevante. A proposta faz as duas: <b>uma nota principal em destaque</b> e os outros índices abaixo, cada um com explicação curta.</p>
+  <div class="compare" data-compare>
+    <div class="seg" role="group" aria-label="Comparar versões">
+      <button type="button" data-v="hoje" aria-pressed="false"><span class="k">Hoje</span>Quatro linhas</button>
+      <button type="button" data-v="prop" aria-pressed="true"><span class="k">Proposta</span>Uma nota + explicações</button>
+    </div>
+    <div class="pane" data-pane="hoje" hidden>
+      <p class="mock-title">Como o MEC avalia este curso? <span class="illus">ilustrativo</span></p>
+      <p class="mock-sub">Série histórica dos indicadores oficiais do curso (escala 1 a 5).</p>
+      <svg class="chart" id="chartMecHoje" viewBox="0 0 640 220" role="img" aria-label="Gráfico atual com CC, CPC, ENADE e IDD"></svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>CC</span><span><i style="background:var(--warn)"></i>CPC</span><span><i style="background:var(--danger)"></i>ENADE</span><span><i style="background:var(--subtle)"></i>IDD</span></div>
+      <div class="callouts">
+        <div class="callout"><b class="n">1</b><span>Quatro siglas sem legenda explicativa. O estudante não sabe o que é CPC nem por que IDD é diferente de ENADE.</span></div>
+        <div class="callout"><b class="n">2</b><span>Linhas sobrepostas na mesma escala sugerem que os índices são comparáveis entre si, e eles medem coisas diferentes.</span></div>
+        <div class="callout"><b class="n">3</b><span>Não há tradução da nota: "4" é bom? É o máximo? O gráfico não diz.</span></div>
+      </div>
+    </div>
+    <div class="pane" data-pane="prop">
+      <p class="mock-title">Como o MEC avalia este curso? <span class="illus">ilustrativo</span></p>
+      <div class="score-hero">
+        <div class="dial" style="--p:80"><div>4<small>/5</small></div></div>
+        <div style="flex:1;min-width:220px">
+          <div style="font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600">Bom</div>
+          <div style="font-size:14px;color:var(--muted)">É a nota geral do MEC para este curso (CPC 2023). Abaixo de 3 é sinal de alerta.</div>
+          <div class="scale" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+          <div class="scale-l"><span>1 · insuficiente</span><span>3 · regular</span><span>5 · excelente</span></div>
+        </div>
+      </div>
+      <div class="idx" id="idx"></div>
+      <p class="fine">Decisão para a equipe: qual índice vai em destaque. A sugestão é o CPC, porque junta os outros e é atualizado com mais frequência. O histórico completo continua disponível num "ver evolução".</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 BOLSAS -->
+<section class="blk" id="bolsas">
+  <div class="num">04</div>
+  <h2>Bolsas e auxílios que o estudante consegue usar</h2>
+  <p class="lead">A base tem 398 itens de editais extraídos de PDFs. A proposta mostra primeiro o que <b>está aberto agora</b>, deixa ordenar por valor, vagas ou prazo, diz <b>em qual campus vale</b> e esconde edital velho por padrão.</p>
+  <div class="compare" data-compare>
+    <div class="seg" role="group" aria-label="Comparar versões">
+      <button type="button" data-v="hoje" aria-pressed="false"><span class="k">Hoje</span>Tabela única</button>
+      <button type="button" data-v="prop" aria-pressed="true"><span class="k">Proposta</span>Filtros e status</button>
+    </div>
+    <div class="pane" data-pane="hoje" hidden>
+      <p class="mock-title">Que benefícios e auxílios existem? <span class="illus">ilustrativo</span></p>
+      <p class="mock-sub">Registros extraídos de páginas e editais institucionais; confirme condições e vigência na fonte.</p>
+      <div class="scroll"><table class="t">
+        <thead><tr><th>Benefício</th><th>Público</th><th class="n">Valor/condição</th><th>Fonte</th></tr></thead>
+        <tbody>
+          <tr><td>Bolsa Auxílio</td><td>Discentes em situação de vulnerabilidade socioeconômica conforme IN PR-7</td><td class="n">R$ 400,00</td><td><u>abrir fonte</u></td></tr>
+          <tr><td>Bolsa de Iniciação Artística e Cultural <span class="badge-n">1</span></td><td>Estudantes regularmente matriculados</td><td class="n">—</td><td><u>abrir fonte</u></td></tr>
+          <tr><td>Auxílio Moradia</td><td>Discentes com renda per capita de até 1,5 SM, oriundos de outra UF <span class="badge-n">2</span></td><td class="n">R$ 800,00</td><td><u>abrir fonte</u></td></tr>
+          <tr><td>Auxílio Transporte</td><td>—</td><td class="n">R$ 250,00</td><td><u>abrir fonte</u></td></tr>
+          <tr><td>Auxílio Permanência</td><td>Ingressantes por L1, L2, L9, L10</td><td class="n">R$ 700,00/mês</td><td><u>abrir fonte</u></td></tr>
+        </tbody></table></div>
+      <div class="callouts">
+        <div class="callout"><b class="n">1</b><span>Edital de 2018 listado igual a um aberto. Não há ano, prazo nem status na tela, embora o dado tenha o campo <span class="mono">ano</span>.</span></div>
+        <div class="callout"><b class="n">2</b><span>Siglas como UF, SM, IN PR-7, L1/L2. A Bolsa Auxílio só vale para o campus Macaé, e a tabela não diz.</span></div>
+        <div class="callout"><b class="n">3</b><span>Não dá para filtrar por aberto/encerrado nem ordenar por valor ou quantidade de vagas.</span></div>
+      </div>
+    </div>
+    <div class="pane" data-pane="prop">
+      <p class="mock-title">Que bolsas e auxílios a UFRJ oferece? <span class="illus">ilustrativo</span></p>
+      <div class="toolbar">
+        <div class="grp" data-f="status"><span class="lbl">Mostrar</span>
+          <button class="chip" data-val="aberto" aria-pressed="true">Inscrições abertas</button>
+          <button class="chip" data-val="todos" aria-pressed="false">Todos</button>
+          <button class="chip" data-val="encerrado" aria-pressed="false">Encerrados</button></div>
+        <div class="grp"><span class="lbl">Ordenar</span>
+          <select id="ord"><option value="prazo">Prazo mais próximo</option><option value="valor">Maior valor</option><option value="vagas">Mais vagas</option></select></div>
+        <div class="grp"><span class="lbl">Campus</span>
+          <select id="campus"><option value="">Todos</option><option>Rio de Janeiro</option><option>Macaé</option><option>Duque de Caxias</option></select></div>
+        <label class="toggle"><input type="checkbox" id="velhos"> Mostrar editais de antes de 2025</label>
+      </div>
+      <div class="bcards" id="bcards"></div>
+      <p class="fine" id="bnote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 AJUSTES -->
+<section class="blk" id="ajustes">
+  <div class="num">05</div>
+  <h2>Ajustes rápidos, sem depender de dado novo</h2>
+  <p class="lead">Mudanças de texto e de exibição que dá para fazer com o que já existe no repositório.</p>
+  <div class="scroll card" style="padding:6px 10px">
+  <table class="t">
+    <thead><tr><th>Onde</th><th>Hoje</th><th>Proposta</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">IesDetail.tsx</td><td>Bloco "corte médio" da instituição</td><td>Remover. Trocar por "curso mais disputado" e "curso com menor corte na ampla", com o nome do curso.</td></tr>
+      <tr><td class="mono">IesDetail.tsx</td><td>Coluna "CC" na lista de cursos</td><td>"Nota do MEC" com "?" explicando, igual à ficha do curso.</td></tr>
+      <tr><td class="mono">CursoDetail.tsx</td><td>"Mesma área CINE, priorizando opções na mesma UF."</td><td>"Cursos da mesma área, primeiro no seu estado."</td></tr>
+      <tr><td class="mono">CursoDetail.tsx</td><td>Tabela "Quantas vagas por cota?" com 4 grupos</td><td>Mostrar as 9 modalidades com nome por extenso. Destacar a do perfil.</td></tr>
+      <tr><td class="mono">portal-copy.ts</td><td>"ficou entre 697, na modalidade de menor corte, e 818"</td><td>"Na ampla concorrência foi 818. Nas cotas variou de 697 a 799. Escolha a sua abaixo."</td></tr>
+      <tr><td class="mono">IesDetail.tsx</td><td><span class="mono">ano</span> e <span class="mono">confianca</span> dos benefícios ignorados</td><td>Mostrar o ano. Esconder por padrão os anteriores a 2025 e os de baixa confiança na extração.</td></tr>
+      <tr><td>Página inicial</td><td>Cobertura "2015–2017, 2018/2 e 2019–2023"</td><td>Explicar a falta de 2018/1 numa frase e incluir 2024–2025 a partir dos relatórios anuais.</td></tr>
+      <tr><td>Página inicial</td><td>"Maior campus de DF em cursos · 27 de 27"</td><td>"UnB Darcy Ribeiro: o campus com mais cursos do DF."</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 6 DADOS -->
+<section class="blk" id="dados">
+  <div class="num">06</div>
+  <h2>O que os dados permitem e próximos passos</h2>
+  <p class="lead">A reunião combinou desenhar primeiro o "mundo perfeito" e depois checar o que dá para extrair. Esta é a checagem inicial.</p>
+  <div class="grid2">
+    <div class="card"><h3>Nota por modalidade</h3>
+      <p><b>Dá para fazer.</b> Microdados de 2010 a 2023 e relatórios de 2024 e 2025 trazem vagas, inscrições e nota de corte por modalidade.</p>
+      <ul class="plain"><li>Atenção: os códigos das cotas mudaram com a Lei 14.723/2023 (L1…L14 viraram LB_/LI_). É preciso uma tabela de equivalência para a série não quebrar em 2024.</li></ul></div>
+    <div class="card"><h3>Índices do MEC</h3>
+      <p><b>Já existe.</b> A série de CC, CPC, ENADE e IDD está no contrato de dados. A mudança é só de apresentação e de texto.</p></div>
+    <div class="card"><h3>Bolsas e auxílios</h3>
+      <p><b>Precisa de campos novos</b> na extração dos 398 editais: prazo de inscrição, vagas, valor em número e campus onde vale.</p></div>
+    <div class="card"><h3>Personalização pelo perfil</h3>
+      <p><b>Depende do cadastro</b> previsto para a próxima versão. O questionário de cotas já existe no código e só precisa entregar a modalidade para a ficha do curso.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Mudança sugerida nos tipos</h3>
+    <p>Hoje a edição do Sisu guarda só "ampla" e "menor entre cotas". A proposta guarda uma linha por modalidade.</p>
+<pre class="code">// hoje (portal-types.ts)
+interface EdicaoSisu { edicao: string; corteAmpla: number; corteMinCotas: number }
+
+// proposta
+type Modalidade = "AC" | "LI_EP" | "LB_EP" | "LI_PPI" | "LB_PPI"
+                | "LI_Q" | "LB_Q" | "LI_PCD" | "LB_PCD";
+interface CorteModalidade {
+  edicao: string; modalidade: Modalidade;
+  corte: number | null; vagas: number; inscritos: number | null;
+}
+interface BeneficioIes {
+  /* campos atuais + */
+  inscricoesAte: string | null;      // data ISO
+  status: "aberto" | "encerrado" | "fluxo_continuo";
+  vagas: number | null;
+  valorMensal: number | null;        // em reais, para ordenar
+  campi: string[];                   // vazio = vale para todos
+}</pre>
+  </div>
+  <h3 style="margin:28px 0 12px;font-size:19px">Próximos passos</h3>
+  <ol class="steps">
+    <li>Validar este protótipo com a orientação<span>Principalmente qual índice do MEC fica em destaque e se a nota do ENEM entra na ficha ou só no chat.</span></li>
+    <li>Acessar o banco compartilhado<span>Conferir se nota, vagas e inscritos por modalidade já estão extraídos para 2024 e 2025.</span></li>
+    <li>Montar a tabela de equivalência das cotas<span>Ligar os códigos antigos (L1…L14) aos novos (LB_/LI_) para a série histórica ficar contínua.</span></li>
+    <li>Reextrair os editais de bolsas com os campos novos<span>Prazo, vagas, valor numérico e campus. Marcar baixa confiança para revisão manual.</span></li>
+    <li>Ligar o perfil à ficha do curso<span>Quando o cadastro sair, a ficha abre direto na modalidade do estudante.</span></li>
+  </ol>
+</section>
+
+<footer>Protótipo de discussão. Dados ilustrativos, sem valor oficial. Fontes reais do projeto: Sisu (MEC), Censo da Educação Superior (Inep) e e-MEC.</footer>
+</div>
+
+<script>
+(function(){
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const fmt = n => n == null ? "—" : n.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+  const fmtI = n => n == null ? "—" : n.toLocaleString("pt-BR");
+
+  // comparadores
+  $$("[data-compare]").forEach(box => {
+    const btns = $$(".seg button", box);
+    btns.forEach(b => b.addEventListener("click", () => {
+      btns.forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      $$("[data-pane]", box).forEach(p => p.hidden = p.dataset.pane !== b.dataset.v);
+      drawAll();
+    }));
+  });
+
+  // gráfico de linhas em SVG
+  function lineChart(svg, {labels, series, yMin, yMax, hline, h}){
+    const W = 640, H = h || 240, L = 44, R = 14, T = 14, B = 28;
+    const x = i => L + (W - L - R) * (labels.length === 1 ? .5 : i / (labels.length - 1));
+    const y = v => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin));
+    let s = "";
+    const step = (yMax - yMin) > 10 ? Math.round((yMax - yMin) / 4 / 10) * 10 || 10 : 1;
+    for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step){
+      s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--line')}"/>`;
+      s += `<text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    }
+    labels.forEach((l,i) => s += `<text x="${x(i)}" y="${H-8}" text-anchor="middle">${l}</text>`);
+    if (hline){
+      const hy = y(Math.max(yMin, Math.min(yMax, hline.value)));
+      s += `<line x1="${L}" x2="${W-R}" y1="${hy}" y2="${hy}" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+      s += `<rect x="${W-R-96}" y="${hy-20}" width="96" height="17" rx="3" fill="${css('--ink')}"/>`;
+      s += `<text x="${W-R-48}" y="${hy-8}" text-anchor="middle" style="fill:${css('--paper')}">${hline.label}</text>`;
+    }
+    series.forEach(se => {
+      const pts = se.values.map((v,i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
+      s += `<polyline fill="none" stroke="${se.color}" stroke-width="${se.width||2.2}" ${se.dash?`stroke-dasharray="${se.dash}"`:""} stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+      if (se.dots) se.values.forEach((v,i) => {
+        if (v == null) return;
+        const pass = hline && hline.value >= v;
+        s += `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${hline ? (pass ? css('--ok') : css('--paper')) : se.color}" stroke="${se.color}" stroke-width="2"><title>${labels[i]}: ${fmt(v)}</title></circle>`;
+      });
+    });
+    svg.innerHTML = s;
+  }
+
+  // ---------- 2. Nota de corte ----------
+  const ANOS = ["2019","2020","2021","2022","2023","2024","2025"];
+  const MOD = {
+    AC:     {n:"Ampla concorrência", d:"Sem cota", c:[806,812,798,803,815,820,818], vg:80, ins:9800},
+    LI_EP:  {n:"Escola pública", d:"Qualquer renda", c:[785,790,778,782,794,801,799], vg:12, ins:1150},
+    LB_EP:  {n:"Escola pública + renda baixa", d:"Até 1 salário mínimo por pessoa", c:[770,776,761,768,781,788,784], vg:12, ins:1620},
+    LI_PPI: {n:"Escola pública + pretos, pardos e indígenas", d:"Qualquer renda", c:[768,772,759,764,776,783,780], vg:16, ins:1340},
+    LB_PPI: {n:"Escola pública + pretos, pardos e indígenas + renda baixa", d:"Até 1 salário mínimo por pessoa", c:[752,757,741,748,760,769,765], vg:16, ins:2110},
+    LI_Q:   {n:"Escola pública + quilombola", d:"Qualquer renda", c:[721,735,702,716,730,742,738], vg:4, ins:38},
+    LB_Q:   {n:"Escola pública + quilombola + renda baixa", d:"Até 1 salário mínimo por pessoa", c:[705,712,690,701,715,726,720], vg:4, ins:61},
+    LI_PCD: {n:"Escola pública + pessoa com deficiência", d:"Qualquer renda", c:[702,718,684,695,709,721,716], vg:4, ins:52},
+    LB_PCD: {n:"Escola pública + pessoa com deficiência + renda baixa", d:"Até 1 salário mínimo por pessoa", c:[688,699,671,680,693,704,697], vg:4, ins:47},
+  };
+  const perfil = {ep:1, renda:1, ppi:1, q:0, pcd:0};
+  let sel = null;
+
+  function elegiveis(){
+    const e = ["AC"];
+    if (perfil.ep){
+      e.push("LI_EP"); if (perfil.renda) e.push("LB_EP");
+      if (perfil.ppi){ e.push("LI_PPI"); if (perfil.renda) e.push("LB_PPI"); }
+      if (perfil.q){ e.push("LI_Q"); if (perfil.renda) e.push("LB_Q"); }
+      if (perfil.pcd){ e.push("LI_PCD"); if (perfil.renda) e.push("LB_PCD"); }
+    }
+    return e;
+  }
+  $$("[data-q]").forEach(g => {
+    $$(".chip", g).forEach(b => b.addEventListener("click", () => {
+      $$(".chip", g).forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      perfil[g.dataset.q] = +b.dataset.val;
+      $$("[data-dep=ep]").forEach(d => d.hidden = !perfil.ep);
+      sel = null; renderNota();
+    }));
+  });
+  $("#notaEnem").addEventListener("input", renderNota);
+  $("#tblBtn").addEventListener("click", () => {
+    const w = $("#tblWrap"); w.hidden = !w.hidden;
+    $("#tblBtn").textContent = w.hidden ? "Ver os números em tabela" : "Esconder a tabela";
+  });
+
+  function renderNota(){
+    const el = elegiveis();
+    if (!sel || !el.includes(sel)) sel = el.reduce((a,b) => MOD[b].c[6] < MOD[a].c[6] ? b : a, el[0]);
+    $("#elig").innerHTML = el.map(k => `<li><button type="button" data-k="${k}" aria-pressed="${k===sel}"><span>${MOD[k].n}<small>${MOD[k].d}</small></span><span class="c">${fmt(MOD[k].c[6])}</span></button></li>`).join("");
+    $$("#elig button").forEach(b => b.addEventListener("click", () => { sel = b.dataset.k; renderNota(); }));
+    const m = MOD[sel], nota = +$("#notaEnem").value || 0;
+    $("#modTitle").innerHTML = `Nota de corte em <b>${m.n}</b>, edição por edição.`;
+    const ok = m.c.filter(v => nota >= v).length;
+    const ult = m.c[6], dif = nota - ult;
+    const cls = ok >= 5 ? "v-ok" : ok >= 2 ? "v-mid" : "v-low";
+    $("#verdict").className = "verdict " + cls;
+    $("#verdict").innerHTML = `Com <b>${fmtI(nota)}</b>, você teria passado em <b>${ok} das ${m.c.length}</b> últimas edições nessa modalidade. Na edição 2025 o corte foi <b>${fmt(ult)}</b>: você está <b>${fmt(Math.abs(dif))} pontos ${dif>=0?"acima":"abaixo"}</b>.`;
+    const cpv = m.ins / m.vg;
+    $("#kpis").innerHTML = `
+      <div class="kpi"><div class="v">${m.vg}</div><div class="l">vagas nessa modalidade (2025)</div></div>
+      <div class="kpi"><div class="v">${fmtI(m.ins)}</div><div class="l">inscritos nessa modalidade</div></div>
+      <div class="kpi"><div class="v">${cpv.toLocaleString("pt-BR",{maximumFractionDigits:1})}</div><div class="l">candidatos por vaga</div></div>`;
+    $("#tblWrap").innerHTML = `<table class="t"><thead><tr><th>Edição</th><th class="n">${m.n}</th><th class="n">Ampla concorrência</th><th class="n">Você</th></tr></thead><tbody>${
+      ANOS.map((a,i)=>`<tr><td>${a}</td><td class="n">${fmt(m.c[i])}</td><td class="n">${fmt(MOD.AC.c[i])}</td><td class="n">${nota>=m.c[i]?"passaria":"não passaria"}</td></tr>`).join("")}</tbody></table>`;
+    drawNota();
+  }
+  function drawNota(){
+    const m = MOD[sel], nota = +$("#notaEnem").value || 0;
+    const all = [...m.c, ...MOD.AC.c, nota];
+    const yMin = Math.max(0, Math.floor((Math.min(...all)-20)/10)*10), yMax = Math.min(1000, Math.ceil((Math.max(...all)+20)/10)*10);
+    const series = sel === "AC" ? [] : [{values: MOD.AC.c, color: css('--chart-ref'), dash:"5 5", width:1.6}];
+    series.push({values:m.c, color: css('--accent'), width:3, dots:true});
+    lineChart($("#chartProp"), {labels:ANOS, series, yMin, yMax, h:260, hline:{value:nota, label:`sua nota ${nota}`}});
+    $("#legProp").innerHTML = `<span><i style="background:var(--accent)"></i>${m.n}</span>${sel!=="AC"?`<span><i style="background:var(--chart-ref)"></i>Ampla concorrência (referência)</span>`:""}<span><i style="background:var(--ink)"></i>Sua nota</span><span>● verde = você passaria</span>`;
+  }
+
+  // ---------- 3. MEC ----------
+  const IDX = [
+    {k:"CPC", v:4, nm:"Conceito Preliminar de Curso", tip:"Nota que o MEC calcula juntando o ENADE, o IDD, a formação dos professores e a opinião dos alunos. É o resumo mais completo."},
+    {k:"CC", v:5, nm:"Conceito de Curso", tip:"Nota dada por avaliadores do MEC que visitam o curso: olham professores, estrutura e o projeto do curso."},
+    {k:"ENADE", v:4, nm:"Exame Nacional de Desempenho dos Estudantes", tip:"Prova feita pelos concluintes, quem está terminando o curso. Os ingressantes não fazem mais. Mostra quanto os alunos sabem no fim."},
+    {k:"IDD", v:3, nm:"Quanto o curso faz o aluno avançar", tip:"Compara a nota do ENEM de quem entrou com a do ENADE de quem saiu. Mede o quanto o curso acrescentou."},
+  ];
+  $("#idx").innerHTML = IDX.map((d,i)=>`<div class="it"><div class="top"><span class="nm">${d.nm}<button class="qm" type="button" aria-expanded="false" aria-controls="tip${i}" aria-label="O que é ${d.k}?">?</button></span><span class="vl">${d.v}<small style="font-size:12px;color:var(--subtle)">/5</small></span></div><div class="ds mono">${d.k}</div><div class="tip" id="tip${i}" hidden>${d.tip}</div></div>`).join("");
+  $$("#idx .qm").forEach(b => b.addEventListener("click", () => {
+    const t = document.getElementById(b.getAttribute("aria-controls"));
+    t.hidden = !t.hidden; b.setAttribute("aria-expanded", String(!t.hidden));
+  }));
+
+  // ---------- 4. Bolsas ----------
+  const HOJE = new Date("2026-11-19");
+  const BOLSAS = [
+    {n:"Auxílio permanência", v:700, per:"por mês", vg:300, ate:"2026-12-05", st:"aberto", ano:2026, campi:[], pub:"Quem entrou por cota de renda"},
+    {n:"Auxílio moradia", v:800, per:"por mês", vg:120, ate:"2026-11-28", st:"aberto", ano:2026, campi:["Rio de Janeiro"], pub:"Quem mora longe e tem renda de até 1,5 salário mínimo por pessoa"},
+    {n:"Auxílio creche", v:450, per:"por mês", vg:30, ate:"2026-12-15", st:"aberto", ano:2026, campi:[], pub:"Estudantes com filhos de até 6 anos"},
+    {n:"Refeição gratuita no restaurante", v:null, per:"", vg:null, ate:null, st:"fluxo", ano:2026, campi:[], pub:"Estudantes com auxílio permanência"},
+    {n:"Bolsa auxílio", v:400, per:"por mês", vg:40, ate:"2026-09-30", st:"encerrado", ano:2026, campi:["Macaé"], pub:"Estudantes em situação de vulnerabilidade"},
+    {n:"Auxílio transporte", v:250, per:"por mês", vg:200, ate:"2026-03-20", st:"encerrado", ano:2026, campi:["Rio de Janeiro","Duque de Caxias"], pub:"Quem depende de transporte público"},
+    {n:"Auxílio inclusão digital", v:1200, per:"parcela única", vg:500, ate:"2025-04-10", st:"encerrado", ano:2025, campi:[], pub:"Quem não tem computador"},
+    {n:"Bolsa de iniciação artística", v:null, per:"", vg:15, ate:"2018-05-01", st:"encerrado", ano:2018, campi:[], pub:"Estudantes matriculados"},
+  ];
+  const bf = {status:"aberto"};
+  $$("[data-f=status] .chip").forEach(b => b.addEventListener("click", () => {
+    $$("[data-f=status] .chip").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false"));
+    bf.status = b.dataset.val; renderBolsas();
+  }));
+  ["#ord","#campus","#velhos"].forEach(s => $(s).addEventListener("change", renderBolsas));
+  const dt = s => new Date(s+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"});
+  function renderBolsas(){
+    const ord = $("#ord").value, campus = $("#campus").value, velhos = $("#velhos").checked;
+    let list = BOLSAS.filter(b => {
+      if (bf.status === "aberto" && !(b.st==="aberto"||b.st==="fluxo")) return false;
+      if (bf.status === "encerrado" && b.st !== "encerrado") return false;
+      if (campus && b.campi.length && !b.campi.includes(campus)) return false;
+      if (!velhos && b.ano < 2025) return false;
+      return true;
+    });
+    const hidden = BOLSAS.filter(b => !velhos && b.ano < 2025).length;
+    list.sort((a,b) => ord==="valor" ? (b.v??-1)-(a.v??-1) : ord==="vagas" ? (b.vg??-1)-(a.vg??-1) : (a.ate?new Date(a.ate):9e15)-(b.ate?new Date(b.ate):9e15));
+    $("#bcards").innerHTML = list.length ? list.map(b => {
+      const dias = b.ate ? Math.ceil((new Date(b.ate) - HOJE)/864e5) : null;
+      const st = b.st==="aberto" ? `<span class="st st-open">Aberto · ${dias} dia${dias===1?"":"s"} para se inscrever</span>` : b.st==="fluxo" ? `<span class="st st-cont">Pede a qualquer momento</span>` : `<span class="st st-closed">Encerrado</span>`;
+      return `<div class="b ${b.st==="encerrado"?"dim":""}">${st}<h5>${b.n}</h5>
+        <div class="val">${b.v?`R$ ${b.v.toLocaleString("pt-BR")} <small style="font-size:12px;color:var(--subtle)">${b.per}</small>`:`<small style="font-size:13px;color:var(--muted)">valor não informado no edital</small>`}</div>
+        <div class="row">${b.pub}</div>
+        <div class="row"><span class="loc">📍 ${b.campi.length?"Só "+b.campi.join(" e "):"Todos os campi"}</span>${b.vg?`<span class="loc">${fmtI(b.vg)} vagas</span>`:""}${b.ate?`<span class="loc">${b.st==="encerrado"?"terminou":"até"} ${dt(b.ate)}</span>`:""}</div>
+        <a href="#bolsas" onclick="return false">Ver edital ${b.ano}</a></div>`;
+    }).join("") : `<div class="empty">Nenhum auxílio com esses filtros.</div>`;
+    $("#bnote").textContent = hidden ? `${hidden} edital antigo escondido. Marque "Mostrar editais de antes de 2025" para ver.` : "";
+  }
+
+  // ---------- desenhos ----------
+  function drawAll(){
+    const hojeHist = {ac: MOD.AC.c, min: ANOS.map((_,i)=>Math.min(...Object.values(MOD).map(m=>m.c[i])))};
+    lineChart($("#chartHoje"), {labels:ANOS, h:240, yMin:650, yMax:840, series:[
+      {values:hojeHist.ac, color:css('--accent'), dots:true},
+      {values:hojeHist.min, color:css('--warn'), dots:true}]});
+    lineChart($("#chartMecHoje"), {labels:["2014","2017","2020","2023"], h:220, yMin:1, yMax:5, series:[
+      {values:[4,4,5,5], color:css('--accent')},
+      {values:[4,3,4,4], color:css('--warn')},
+      {values:[4,3,4,4], color:css('--danger')},
+      {values:[3,2,3,3], color:css('--subtle')}]});
+    if (sel) drawNota();
+  }
+  renderNota(); renderBolsas(); drawAll();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+  new MutationObserver(drawAll).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+})();
+</script>
+</body>
+</html>
